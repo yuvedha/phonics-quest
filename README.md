@@ -52,3 +52,6 @@ Items may have `for:"boy"|"girl"`; `itemFits()` filters the shop and the avatar.
 
 ### Top bar and removing players
 Every screen with the top bar has Switch and Grown-ups buttons on the right. Players are removed in Grown-up corner → Players on this device. Removed ids are kept in `DB.removed` so cloud sync does not bring a removed player back.
+
+### Removing and restoring players (sync)
+`DB.removed` maps a removed player's id to the time it was removed; a player stays removed everywhere unless they were played or restored after that time. `restoreDB()` (backup file or auto-save file) brings the players in the file back and makes them win over the cloud copy. `tests/sync.js` covers this (`npm run sync`).

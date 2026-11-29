@@ -31,7 +31,7 @@ function ensure(p){
 }
 const P = () => DB.profiles.find(p=>p.id===DB.current);
 function newProfile(name, avatar){
-  const p = {id:"p"+Date.now(), name, avatar, points:0};
+  const p = {id:"p"+Date.now()+Math.random().toString(36).slice(2,5), name, avatar, points:0};
   ensure(p); DB.profiles.push(p); DB.current = p.id; saveDB(); return p;
 }
 function stat(key){ const p=P(); return p.stats[key] || (p.stats[key] = {ok:0, miss:0}); }
@@ -78,20 +78,34 @@ async function fsWrite(){
 function scheduleFileSave(){ if(FS.state!=="ready") return; clearTimeout(FS.timer); FS.timer = setTimeout(fsWrite, 2500); }
 async function fsRestore(){
   try{ if(FS.state!=="ready") await fsAllow(); const f = await FS.handle.getFile(), d = JSON.parse(await f.text());
-    if(!d.profiles || !d.profiles.length) throw 0; d.profiles.forEach(ensure); DB = d; saveDB(); profilesScreen(); return true; }catch(e){ alert("Couldn't read the auto-save file."); return false; }
+    if(!d.profiles || !d.profiles.length) throw 0; restoreDB(d); profilesScreen(); return true; }catch(e){ alert("Couldn't read the auto-save file."); return false; }
 }
 /* ---- Cloud sync (see SETUP-CLOUD.md). Newest copy of each profile wins; profiles from other devices are added. ---- */
 var CS = {timer:null, last:0, busy:false, msg:""};
+/* DB.removed is {playerId: removedAt}. (Older saves used a plain list.) */
+function remMap(x){ if(Array.isArray(x)){ const m = {}; x.forEach(id=>{ m[id] = Date.now(); }); return m; } return Object.assign({}, x||{}); }
+function removePlayer(id){ DB.removed = Object.assign(remMap(DB.removed), {[id]: Date.now()}); DB.profiles = DB.profiles.filter(y=>y.id!==id); if(DB.current===id) DB.current = null; }
+/* Use a backup or auto-save file: it wins over the cloud copy, and the players in it come back */
+function restoreDB(d){
+  d.profiles.forEach(ensure);
+  d.removed = Object.assign(remMap(DB.removed), remMap(d.removed));
+  const now = Math.max(Date.now(), ...Object.values(d.removed)) + 1;
+  d.profiles.forEach(p=>{ p.upd = now; });
+  d.current = d.profiles.some(p=>p.id===d.current) ? d.current : null;
+  DB = d; saveDB(); try{ clearTimeout(CS.timer); cloudSync(); }catch(e){}
+}
 function mergeDB(r){
   if(!r || !r.profiles) return false; let changed = false;
-  /* players removed on any device stay removed everywhere */
-  const gone = new Set((DB.removed||[]).concat(r.removed||[]));
-  DB.removed = [...gone];
+  /* players removed on any device stay removed everywhere, unless played or restored after the removal */
+  const rem = remMap(DB.removed), rr = remMap(r.removed);
+  Object.keys(rr).forEach(id=>{ rem[id] = Math.max(rem[id]||0, rr[id]); });
+  DB.removed = rem;
+  const isGone = p => !!rem[p.id] && rem[p.id] >= (p.upd||0);
   const before = DB.profiles.length;
-  DB.profiles = DB.profiles.filter(x=>!gone.has(x.id));
+  DB.profiles = DB.profiles.filter(x=>!isGone(x));
   if(DB.profiles.length!==before){ changed = true; if(DB.current && !DB.profiles.some(x=>x.id===DB.current)) DB.current = null; }
   r.profiles.forEach(rp=>{
-    if(gone.has(rp.id)) return;
+    if(isGone(rp)) return;
     const lp = DB.profiles.find(x=>x.id===rp.id);
     if(!lp){ ensure(rp); DB.profiles.push(rp); changed = true; }
     else if((rp.upd||0) > (lp.upd||0)){ ensure(rp); Object.assign(lp, rp); changed = true; }

@@ -94,7 +94,7 @@ function bindRestore(){
   $("#file").onchange = e=>{
     const f = e.target.files[0]; if(!f) return;
     const r = new FileReader();
-    r.onload = ()=>{ try{ const d = JSON.parse(r.result); if(!d.profiles) throw 0; d.profiles.forEach(ensure); DB = d; saveDB(); alert("Backup restored!"); profilesScreen(); }catch(err){ alert("That file doesn't look like a Little Explorers Quest backup."); } };
+    r.onload = ()=>{ try{ const d = JSON.parse(r.result); if(!d.profiles) throw 0; restoreDB(d); alert("Backup restored!"); profilesScreen(); }catch(err){ alert("That file doesn't look like a Little Explorers Quest backup."); } };
     r.readAsText(f);
   };
 }
@@ -102,9 +102,7 @@ function removeButtons(after){
   $$("[data-rm]").forEach(b=>b.onclick=()=>{
     const x = DB.profiles.find(y=>y.id===b.dataset.rm); if(!x) return;
     askConfirm("Remove "+x.name+" and all their progress? This can't be undone (save a backup first if unsure).", "Remove", ()=>{
-      DB.profiles = DB.profiles.filter(y=>y.id!==x.id); DB.removed = (DB.removed||[]).concat(x.id);
-      if(DB.current===x.id) DB.current = null;
-      saveDB(); after();
+      removePlayer(x.id); saveDB(); try{ clearTimeout(CS.timer); cloudSync(); }catch(e){} after();
     });
   });
 }
