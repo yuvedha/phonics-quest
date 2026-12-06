@@ -17,6 +17,8 @@ const URL = "file://" + path.resolve(__dirname, "..", "index.html");
   if (!ok) errs.push("app did not initialise (CH/DB missing)");
   const pet = await p.evaluate(() => { const pr = { avatar: { petColor: 3 }, equipped: { pet: "p1" } }; const svg = avatarSVG(pr, 200); return /<filter/.test(svg) && /feColorMatrix/.test(svg) && !/<filter/.test(avatarSVG({ avatar: { petColor: 0 }, equipped: { pet: "p1" } }, 200)); });
   if (!pet) errs.push("pet colour filter missing or applied to a natural pet");
+  const sp = await p.evaluate(() => [fixSpeech("Which animal lives here?"), fixSpeech("live"), fixSpeech("Where do fish live?"), fixSpeech("You have a bath and read a story"), fixSpeech("Time to read")]);
+  if (sp[0] !== "Which animal livz here?" || sp[1] !== "liv" || sp[2] !== "Where do fish liv?" || sp[3] !== "You have a bath and red a story" || sp[4] !== "Time to read") errs.push("speech fixes wrong: " + JSON.stringify(sp));
   await b.close();
   if (errs.length) { console.log("SMOKE FAIL\n" + errs.join("\n")); process.exit(1); }
   console.log("smoke ok");

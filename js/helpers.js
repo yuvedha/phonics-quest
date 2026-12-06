@@ -17,11 +17,21 @@ function getVoice(){
   return voice;
 }
 if(window.speechSynthesis) speechSynthesis.onvoiceschanged = ()=>{voice=null;getVoice();};
+/* Browsers guess how to say words that can be said two ways (live, lives, read ...). These respellings force the one we mean.
+   To fix another word, add a line: [/regex/gi, "respelling"] */
+const SPEECH_FIX = [
+  [/\blives\b/gi, "livz"],        // Which animal lives in the Andes?
+  [/\blive\b/gi, "liv"],          // Where do fish live? / the spelling word "live"
+  [/\b(and|then|I|we|they|you|she|he) read (a|the|my|some|it|this|that|books?|stories|story)\b/gi, "$1 red $2"],   // past tense: "read a story"
+  [/\bwound\b/gi, "woond"],
+  [/\bwind up\b/gi, "wynd up"]
+];
+function fixSpeech(t){ let s = String(t); SPEECH_FIX.forEach(([re, to])=>{ s = s.replace(re, to); }); return s; }
 function speak(text, rate=0.8){
   if(!window.speechSynthesis) return;
   try{
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(fixSpeech(text));
     const v = getVoice(); if(v) u.voice = v;
     u.rate = rate; u.lang = v ? v.lang : "en-AU";
     speechSynthesis.speak(u);
