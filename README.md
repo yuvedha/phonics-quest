@@ -55,3 +55,6 @@ Every screen with the top bar has Switch and Grown-ups buttons on the right. Pla
 
 ### Removing and restoring players (sync)
 `DB.removed` maps a removed player's id to the time it was removed; a player stays removed everywhere unless they were played or restored after that time. `restoreDB()` (backup file or auto-save file) brings the players in the file back and makes them win over the cloud copy. `tests/sync.js` covers this (`npm run sync`).
+
+### PIN sync
+The grown-up PIN (salted hash, or a marker that the original PIN is in use) is part of the cloud copy (`DB.pin`), so a new device that signs in gets the same PIN. `mergePin()` in storage.js; tested in `tests/sync.js`.

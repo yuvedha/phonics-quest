@@ -155,7 +155,7 @@ function _ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } 
 function pinStored(){ try{ return JSON.parse(_ls(PIN_KEY)); }catch(e){ return null; } }
 function pinIsSet(){ return !!pinStored() || _ls(PIN_MODE_KEY)==="legacy"; }
 function pinCheck(v){ const s = pinStored(); if(s) return pinHashS(v,s.salt) === s.hash; return _ls(PIN_MODE_KEY)==="legacy" && pinHash(v) === CONFIG.parentPinHash; }
-function pinSave(v){ const salt = Math.random().toString(36).slice(2)+Date.now().toString(36); try{ localStorage.setItem(PIN_KEY, JSON.stringify({salt, hash: pinHashS(v,salt)})); }catch(e){} }
+function pinSave(v){ const salt = Math.random().toString(36).slice(2)+Date.now().toString(36); try{ localStorage.setItem(PIN_KEY, JSON.stringify({salt, hash: pinHashS(v,salt), t: Date.now()})); }catch(e){} }
 function setPinDialog(title, onDone){
   showModal(`<h2>🔑 ${esc(title)}</h2><p style="font-size:18px">Choose 4 to 8 numbers. Only a grown-up should know them.</p>
     <input id="pin1" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="New PIN">

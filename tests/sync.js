@@ -32,6 +32,18 @@ const fails = [], check = (c, m) => { if (!c) fails.push(m); };
     out.pointsAfterMerge = DB.profiles.find(x => x.name === "Mia").points;
     // old saves with a plain list of removed ids still work
     const tid = (DB.profiles[1]||DB.profiles[0]).id; DB.removed = [tid]; out.legacy = typeof remMap(DB.removed)[tid];
+    // the grown-up PIN follows the cloud copy
+    localStorage.clear(); pinSave("4321"); persist();
+    out.pushedPin = !!DB.pin && !!DB.pin.hash;
+    const cloudPin = JSON.parse(JSON.stringify(DB.pin));
+    localStorage.clear();                                    // a fresh device
+    mergePin(cloudPin);
+    out.newDevicePin = pinCheck("4321") && !pinCheck("1111");
+    localStorage.clear(); localStorage.setItem(PIN_MODE_KEY, "legacy"); persist();
+    const legacyMark = JSON.parse(JSON.stringify(DB.pin));
+    localStorage.clear(); localStorage.setItem(PIN_MODE_KEY, "new");
+    mergePin(legacyMark);
+    out.newDeviceLegacy = pinCheck("050220");
     return out;
   });
   check(r.localAfterRemove === "Mia", "remove: " + r.localAfterRemove);
@@ -39,6 +51,9 @@ const fails = [], check = (c, m) => { if (!c) fails.push(m); };
   check(r.otherDevice === "Mia", "other device kept removed player: " + r.otherDevice);
   check(r.afterRestore === "Mia,Test", "restore did not bring players back: " + r.afterRestore);
   check(r.pointsAfterMerge === 77, "older cloud copy overwrote the restore: " + r.pointsAfterMerge);
+  check(r.pushedPin, "PIN not included in the synced copy");
+  check(r.newDevicePin, "new device did not get the synced PIN");
+  check(r.newDeviceLegacy, "new device did not get the original PIN");
   check(r.legacy === "number", "legacy removed list");
   await b.close();
   if (fails.length) { console.log("sync FAIL\n" + fails.join("\n")); process.exit(1); }

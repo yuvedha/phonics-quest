@@ -6,7 +6,18 @@ function loadDB(){
   try{ const d = JSON.parse(localStorage.getItem("phonicsQuestSave")); if(d && d.profiles){ d.profiles.forEach(ensure); return d; } }catch(e){}
   return {profiles:[], current:null};
 }
-function persist(){ try{ localStorage.setItem("phonicsQuestSave", JSON.stringify(DB)); }catch(e){} try{ scheduleFileSave(); }catch(e){} }
+/* The grown-up PIN travels with the cloud copy so every device uses the same one */
+function pinForSync(){ try{ const p = pinStored(); if(p) return {salt:p.salt, hash:p.hash, t:p.t||0}; if(_ls(PIN_MODE_KEY)==="legacy") return {legacy:true, t:0}; }catch(e){} return undefined; }
+function mergePin(rp){
+  if(!rp) return false;
+  try{
+    const lp = pinStored();
+    if(rp.legacy){ if(!lp && _ls(PIN_MODE_KEY)!=="legacy"){ localStorage.setItem(PIN_MODE_KEY,"legacy"); return true; } return false; }
+    if(rp.salt && rp.hash && (!lp || (rp.t||0) > (lp.t||0))){ localStorage.setItem(PIN_KEY, JSON.stringify({salt:rp.salt, hash:rp.hash, t:rp.t||0})); return true; }
+  }catch(e){}
+  return false;
+}
+function persist(){ try{ DB.pin = pinForSync(); }catch(e){} try{ localStorage.setItem("phonicsQuestSave", JSON.stringify(DB)); }catch(e){} try{ scheduleFileSave(); }catch(e){} }
 function saveDB(){ try{ const cp = P(); if(cp) cp.upd = Date.now(); }catch(e){} persist(); try{ scheduleCloud(); }catch(e){} }
 function ensure(p){
   p.avatar = Object.assign({}, AV_DEFAULT, p.avatar||{});
@@ -96,6 +107,7 @@ function restoreDB(d){
 }
 function mergeDB(r){
   if(!r || !r.profiles) return false; let changed = false;
+  if(mergePin(r.pin)) changed = true;
   /* players removed on any device stay removed everywhere, unless played or restored after the removal */
   const rem = remMap(DB.removed), rr = remMap(r.removed);
   Object.keys(rr).forEach(id=>{ rem[id] = Math.max(rem[id]||0, rr[id]); });
