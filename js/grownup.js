@@ -113,11 +113,12 @@ function grownUpAll(){
     <div class="row" style="justify-content:flex-start">${DB.profiles.map(x=>`<div class="card" style="margin:4px;padding:8px 12px;display:flex;align-items:center;gap:8px">${avatarSVG(x,44)}<b>${esc(x.name)}</b><button class="small" data-open="${x.id}">📊 Open</button><button class="small alt" data-rm="${x.id}">🗑 Remove</button></div>`).join("") || "<p>No players yet.</p>"}</div>
     <h3>Backup</h3><div class="row"><button class="small" id="exp">💾 Save a backup file</button><button class="small ghost" id="imp">📂 Restore from backup</button></div>
     <input type="file" id="file" accept=".json" style="display:none">
-    <h3>Security and privacy</h3><div class="row"><button class="small ghost" id="chpin">🔑 Change grown-up PIN</button><button class="small ghost" id="priv">🔒 Privacy policy</button></div>
+    <h3>Security and privacy</h3><div class="row"><button class="small ghost" id="voiceBtn">🔊 Voice</button><button class="small ghost" id="chpin">🔑 Change grown-up PIN</button><button class="small ghost" id="priv">🔒 Privacy policy</button></div>
     <div class="row"><button class="small" id="gback">⬅ Back</button></div></div>`, ()=>{
     $$("[data-open]").forEach(b=>b.onclick=()=>{ DB.current = b.dataset.open; saveDB(); applyTheme(); showGrownUp(); });
     removeButtons(grownUpAll);
     $("#exp").onclick = ()=>{ downloadBackup(); grownUpAll(); };
+    $("#voiceBtn").onclick = voiceDialog;
     $("#chpin").onclick = ()=>setPinDialog("Change grown-up PIN", grownUpAll);
     $("#priv").onclick = ()=>openExternal(new URL("privacy.html", location.href).href);
     $("#gback").onclick = profilesScreen;
@@ -140,9 +141,10 @@ function showGrownUp(){
     <div class="row"><button class="small" id="exp">💾 Save a backup file</button><button class="small ghost" id="imp">📂 Restore from backup</button></div>
     <input type="file" id="file" accept=".json" style="display:none">
     <h3>Players on this device</h3><div class="row" style="justify-content:flex-start">${DB.profiles.map(x=>`<div class="card" style="margin:4px;padding:8px 12px;display:flex;align-items:center;gap:8px">${avatarSVG(x,44)}<b>${esc(x.name)}</b><button class="small alt" data-rm="${x.id}">🗑 Remove</button></div>`).join("")}</div>
-    <h3>Security and privacy</h3><div class="row"><button class="small ghost" id="chpin">🔑 Change grown-up PIN</button><button class="small ghost" id="priv">🔒 Privacy policy</button></div></div>`, ()=>{
+    <h3>Security and privacy</h3><div class="row"><button class="small ghost" id="voiceBtn">🔊 Voice</button><button class="small ghost" id="chpin">🔑 Change grown-up PIN</button><button class="small ghost" id="priv">🔒 Privacy policy</button></div></div>`, ()=>{
       $("#rep").onclick = reportScreen;
       removeButtons(()=>{ if(DB.current) showGrownUp(); else profilesScreen(); });
+      $("#voiceBtn").onclick = voiceDialog;
       $("#chpin").onclick = ()=>setPinDialog("Change grown-up PIN", showGrownUp);
       $("#priv").onclick = ()=>openExternal(new URL("privacy.html", location.href).href);
       const cd = $("#cloudDel"); if(cd) cd.onclick = ()=>askConfirm("Delete your cloud account and everything saved online? Progress on this device stays.", "Delete account", async()=>{ const r = await Cloud.deleteAll(); if(!r.ok){ CS.msg = r.error; } else { CS.msg = ""; } showGrownUp(); });
@@ -157,3 +159,18 @@ function showGrownUp(){
     });
 }
 
+
+/* Choose which voice reads words aloud (each device has its own voices) */
+function voiceDialog(){
+  const vs = englishVoices(), cur = getVoice(), saved = _lsGet(VOICE_KEY);
+  const help = hasAusVoice() ? "" : `<p style="font-size:16px;background:#fff3cd;border-radius:12px;padding:8px 12px">No Australian voice is installed on this device, so it is using the closest one. To add one:<br><b>Mac:</b> System Settings → Accessibility → Spoken Content → System voice → Manage Voices → English (Australia), then pick Karen or Lee.<br><b>iPhone/iPad:</b> Settings → Accessibility → Spoken Content → Voices → English → Australia.<br><b>Windows:</b> Settings → Time &amp; language → Speech → Add voices → English (Australia).<br>Then reload this page.</p>`;
+  showModal(`<h2>🔊 Voice</h2><p style="font-size:17px">Pick the voice that reads words aloud. Australian voices are listed first.</p>${help}
+    <select id="vsel" style="font-size:18px;padding:8px;border-radius:12px;max-width:100%"><option value="">Automatic (best Australian voice)</option>${vs.map(v=>`<option value="${esc(v.voiceURI||v.name)}" ${saved&&(saved===v.voiceURI||saved===v.name)?"selected":""}>${esc(v.name)} — ${esc(v.lang)}</option>`).join("")}</select>
+    <p style="font-size:15px;color:#666">Now using: ${cur?esc(cur.name)+" ("+esc(cur.lang)+")":"the device default"}</p>
+    <div class="row"><button class="small" id="vtest">▶ Test</button><button class="ghost" id="vno">Close</button><button class="ok" id="vok">Save</button></div>`, m=>{
+    const pick = ()=>{ setVoicePref($("#vsel").value); };
+    $("#vtest").onclick = ()=>{ pick(); speak("Hello! Where do fish live? Let's learn about Canberra and Uluru."); };
+    $("#vno").onclick = ()=>{ setVoicePref(saved); closeModal(); };
+    $("#vok").onclick = ()=>{ pick(); closeModal(); };
+  });
+}

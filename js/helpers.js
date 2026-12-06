@@ -10,12 +10,28 @@ const uniq = a => [...new Set(a)];
 const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 let voice = null;
+const VOICE_KEY = "leqVoice";
+const NOVELTY_VOICE = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|deranged|hysterical|pipe|princess/i;
+function voiceScore(v){
+  if(!/^en/i.test(v.lang) || NOVELTY_VOICE.test(v.name)) return -1000;
+  let s = /en[-_]AU/i.test(v.lang) ? 100 : /en[-_]GB/i.test(v.lang) ? 50 : /en[-_](NZ|IE|ZA)/i.test(v.lang) ? 30 : 10;
+  if(/premium|enhanced|natural|neural|siri/i.test(v.name)) s += 30;
+  if(v.localService) s += 3;
+  return s;
+}
+function englishVoices(){
+  const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+  return vs.filter(v=>voiceScore(v) > -1000).sort((x,y)=>voiceScore(y)-voiceScore(x));
+}
 function getVoice(){
   if(voice) return voice;
-  const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
-  voice = vs.find(v=>/en[-_]AU/i.test(v.lang)) || vs.find(v=>/en[-_]GB/i.test(v.lang)) || vs.find(v=>/^en/i.test(v.lang)) || null;
+  const vs = englishVoices(), want = _lsGet(VOICE_KEY);
+  voice = (want && vs.find(v=>v.voiceURI===want || v.name===want)) || vs[0] || null;
   return voice;
 }
+function _lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function setVoicePref(name){ try{ name ? localStorage.setItem(VOICE_KEY, name) : localStorage.removeItem(VOICE_KEY); }catch(e){} voice = null; }
+function hasAusVoice(){ return englishVoices().some(v=>/en[-_]AU/i.test(v.lang)); }
 if(window.speechSynthesis) speechSynthesis.onvoiceschanged = ()=>{voice=null;getVoice();};
 /* Browsers guess how to say words that can be said two ways (live, lives, read ...). These respellings force the one we mean.
    To fix another word, add a line: [/regex/gi, "respelling"] */
@@ -24,7 +40,13 @@ const SPEECH_FIX = [
   [/\blive\b/gi, "liv"],          // Where do fish live? / the spelling word "live"
   [/\b(and|then|I|we|they|you|she|he) read (a|the|my|some|it|this|that|books?|stories|story)\b/gi, "$1 red $2"],   // past tense: "read a story"
   [/\bwound\b/gi, "woond"],
-  [/\bwind up\b/gi, "wynd up"]
+  [/\bwind up\b/gi, "wynd up"],
+  [/\bUSA\b/g, "U S A"], [/\bUK\b/g, "U K"], [/\bNSW\b/g, "N S W"], [/\bD\.C\./g, "D C"],
+  [/\b1st\b/g, "first"], [/\b2nd\b/g, "second"], [/\b3rd\b/g, "third"], [/\b(\d+)th\b/g, "$1th"],
+  [/\bCanberra\b/g, "Can-bra"], [/\bLima\b/g, "Lee-ma"], [/\bPeru\b/g, "Per-oo"], [/\bUluru\b/g, "Oo-loo-roo"],
+  [/\bKenya\b/g, "Ken-ya"], [/\bBras[ií]lia\b/g, "Bra-zeel-ya"], [/\bBogot[aá]\b/g, "Bo-go-ta"],
+  [/\bAntananarivo\b/g, "An-tan-an-a-ree-vo"], [/\bAbuja\b/g, "A-boo-ja"], [/\bRabat\b/g, "Ra-bat"],
+  [/\bSuva\b/g, "Soo-va"], [/\bRiyadh\b/g, "Ri-yad"], [/\bSeoul\b/g, "Sole"], [/\bPretoria\b/g, "Pre-tor-ee-a"]
 ];
 function fixSpeech(t){ let s = String(t); SPEECH_FIX.forEach(([re, to])=>{ s = s.replace(re, to); }); return s; }
 function speak(text, rate=0.8){

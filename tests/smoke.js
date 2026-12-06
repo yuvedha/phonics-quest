@@ -19,6 +19,8 @@ const URL = "file://" + path.resolve(__dirname, "..", "index.html");
   if (!pet) errs.push("pet colour filter missing or applied to a natural pet");
   const sp = await p.evaluate(() => [fixSpeech("Which animal lives here?"), fixSpeech("live"), fixSpeech("Where do fish live?"), fixSpeech("You have a bath and read a story"), fixSpeech("Time to read")]);
   if (sp[0] !== "Which animal livz here?" || sp[1] !== "liv" || sp[2] !== "Where do fish liv?" || sp[3] !== "You have a bath and red a story" || sp[4] !== "Time to read") errs.push("speech fixes wrong: " + JSON.stringify(sp));
+  const vo = await p.evaluate(() => { const V = (name, lang) => ({ name, lang, voiceURI: name, localService: true }); const vs = [V("Albert", "en-US"), V("Daniel", "en-GB"), V("Karen", "en-AU"), V("Kyoko", "ja-JP")]; speechSynthesis.getVoices = () => vs; voice = null; return getVoice().name; });
+  if (vo !== "Karen") errs.push("voice choice should prefer the Australian voice, got " + vo);
   await b.close();
   if (errs.length) { console.log("SMOKE FAIL\n" + errs.join("\n")); process.exit(1); }
   console.log("smoke ok");
