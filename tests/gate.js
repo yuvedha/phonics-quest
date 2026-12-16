@@ -62,6 +62,7 @@ const check = (c, m) => { if (!c) fails.push(m); };
   // 4. the grown-up corner opens through the gate and shows the privacy and PIN buttons
   await p.evaluate(() => { const pr = newProfile("T", {}); DB.current = pr.id; saveDB(); });
   await p.evaluate(() => grownUp()); await p.fill("#pinIn", "9090"); await p.click("#pinGo");
+  await p.click('[data-gt="settings"]');
   check(await p.evaluate(() => !!document.querySelector("#priv") && !!document.querySelector("#chpin")), "grown-up corner should have privacy and change-PIN buttons");
   await b.close();
   if (fails.length) { console.log("GATE FAIL\n" + fails.join("\n")); process.exit(1); }
