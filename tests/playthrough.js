@@ -49,6 +49,7 @@ const GENERATED = { c7: "MATH_GEN", c9: "TIME_GEN", c10: "WONDER_GEN", c11: "GEO
         if (k < 0) return "correct answer not among the choices";
         await p.click(`[data-o="${k}"]`);
       }
+      if (await p.$("#nx")) await p.click("#nx");   // story problems show worked steps and wait for Next
       await waitChange(cur);
     }
     return (await p.evaluate(() => document.body.innerText)).includes("Level complete") ? null : "level did not finish";
