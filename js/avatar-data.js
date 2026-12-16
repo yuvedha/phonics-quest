@@ -97,7 +97,7 @@ const ITEMS = [
   {id:"bc1", slot:"hat", for:"boy", name:"Backwards cap", icon:"🧢", cost:60},
   {id:"bc2", slot:"hat", for:"boy", name:"Hard hat", icon:"⛑️", cost:110},
   {id:"bc3", slot:"hat", for:"boy", name:"Top hat", icon:"🎩", cost:180},
-  {id:"bg1", slot:"glasses", for:"boy", name:"Sporty visor", icon:"🥽", cost:120},
+  {id:"g4", slot:"glasses", for:"boy", name:"Sporty visor", icon:"🕶️", cost:120},   // was "bg1", which clashed with the Flower meadow scene
   {id:"w9", slot:"held", for:"boy", name:"Football", icon:"🏈", cost:40},
   {id:"w10", slot:"held", for:"boy", name:"Skateboard", icon:"🛹", cost:110},
   {id:"w11", slot:"held", for:"boy", name:"Basketball", icon:"🏀", cost:60},
@@ -171,7 +171,13 @@ const _daisy = (x,y,s)=>Array.from({length:6},(_,i)=>{ const ang=i*Math.PI/3; re
 const ITEM_ART = {
   h8:()=>`<path d="M58 100 Q54 40 110 38 Q166 40 162 100 Q140 66 110 68 Q80 66 58 100Z" fill="#f48fb1" stroke="#e0709b" stroke-width="2.5"/>${[[80,66],[110,52],[140,66],[96,84],[124,84]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.5" fill="none" stroke="#fff" stroke-width="2" opacity=".75"/>`).join("")}${_daisy(80,62,6)}${_daisy(122,50,6.5)}${_daisy(146,74,5.5)}<path d="M158 92 Q186 78 192 98 Q176 106 160 100Z" fill="#f48fb1" stroke="#e0709b" stroke-width="2"/><path d="M160 98 Q184 118 176 134 Q164 120 158 104Z" fill="#f48fb1" stroke="#e0709b" stroke-width="2"/><circle cx="158" cy="96" r="6" fill="#e0709b"/>`,
   k_hp:()=>`<path d="M60 102 Q58 36 110 36 Q162 36 160 102" stroke="#27e0ff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M60 102 Q58 36 110 36 Q162 36 160 102" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/><rect x="48" y="92" width="20" height="34" rx="10" fill="#ff2fa0" stroke="#fff" stroke-width="2"/><rect x="152" y="92" width="20" height="34" rx="10" fill="#ff2fa0" stroke="#fff" stroke-width="2"/><circle cx="58" cy="109" r="4" fill="#27e0ff"/><circle cx="162" cy="109" r="4" fill="#27e0ff"/>`,
-  k_sh:()=>`<polygon points="${_star(90,104,19,9)}" fill="#7a3cff" fill-opacity=".75" stroke="#fff" stroke-width="2.5"/><polygon points="${_star(130,104,19,9)}" fill="#7a3cff" fill-opacity=".75" stroke="#fff" stroke-width="2.5"/><path d="M108 100 Q110 96 112 100" stroke="#fff" stroke-width="3" fill="none"/>${[[84,98],[126,100],[96,110]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#fff"/>`).join("")}`,
+  /* glasses are drawn around the eyes (centres 92,102 and 128,102 in head coordinates) with arms to the ears */
+  _arms:c=>`<path d="M78 100 L63 104 M142 100 L157 104" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`,
+  g1:()=>ITEM_ART._arms("#5b3a29")+`<circle cx="92" cy="102" r="14" fill="#fff" fill-opacity=".12" stroke="#5b3a29" stroke-width="2.8"/><circle cx="128" cy="102" r="14" fill="#fff" fill-opacity=".12" stroke="#5b3a29" stroke-width="2.8"/><path d="M106 100 Q110 96 114 100" stroke="#5b3a29" stroke-width="2.6" fill="none"/><path d="M84 95 Q88 91 93 91 M120 95 Q124 91 129 91" stroke="#fff" stroke-width="2" fill="none" opacity=".7" stroke-linecap="round"/>`,
+  g2:()=>ITEM_ART._arms("#1b1b2f")+`<rect x="77" y="92" width="30" height="21" rx="9" fill="#1b1b2f" fill-opacity=".9" stroke="#1b1b2f" stroke-width="2"/><rect x="113" y="92" width="30" height="21" rx="9" fill="#1b1b2f" fill-opacity=".9" stroke="#1b1b2f" stroke-width="2"/><path d="M107 98 Q110 95 113 98" stroke="#1b1b2f" stroke-width="3.4" fill="none"/><path d="M82 97 L90 97 M118 97 L126 97" stroke="#fff" stroke-width="2.4" opacity=".45" stroke-linecap="round"/>`,
+  g3:()=>`<path d="M60 100 Q110 90 160 100" stroke="#ff922b" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="92" cy="102" r="15" fill="#8fd0ff" fill-opacity=".5" stroke="#495057" stroke-width="4"/><circle cx="128" cy="102" r="15" fill="#8fd0ff" fill-opacity=".5" stroke="#495057" stroke-width="4"/><rect x="105" y="98" width="10" height="6" rx="2" fill="#495057"/><path d="M84 96 Q89 91 95 92 M120 96 Q125 91 131 92" stroke="#fff" stroke-width="2.2" fill="none" opacity=".8" stroke-linecap="round"/>`,
+  g4:()=>ITEM_ART._arms("#2b2d42")+`<path d="M76 94 Q110 86 144 94 L142 108 Q128 114 114 108 Q110 104 106 108 Q92 114 78 108Z" fill="#27a3ff" fill-opacity=".8" stroke="#2b2d42" stroke-width="2.6" stroke-linejoin="round"/><path d="M82 97 Q96 93 108 95" stroke="#fff" stroke-width="2.4" fill="none" opacity=".6" stroke-linecap="round"/>`,
+  k_sh:()=>ITEM_ART._arms("#7a3cff")+`<polygon points="${_star(92,102,18,9)}" fill="#7a3cff" fill-opacity=".75" stroke="#fff" stroke-width="2.5"/><polygon points="${_star(128,102,18,9)}" fill="#7a3cff" fill-opacity=".75" stroke="#fff" stroke-width="2.5"/><path d="M108 99 Q110 95 112 99" stroke="#fff" stroke-width="3" fill="none"/>${[[86,96],[124,98],[98,108]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#fff"/>`).join("")}`,
   n5:()=>`<path d="M91 150 Q110 200 129 150" stroke="#cfd8dc" stroke-width="2.4" fill="none"/><path d="M101 184 L103 174 L108 180 L110 172 L112 180 L117 174 L119 184Z" fill="#ffd43b" stroke="#c9a000" stroke-width="1.2"/>`,
   k_ch:()=>`<path d="M91 150 Q110 160 129 150" stroke="#16162a" stroke-width="7" fill="none" stroke-linecap="round"/><polygon points="${_star(110,162,7,3.2)}" fill="#ff2fa0" stroke="#fff" stroke-width="1.2"/>`,
   e5:()=>`<circle cx="62" cy="128" r="8" fill="none" stroke="#ff7eb6" stroke-width="3.2"/><circle cx="158" cy="128" r="8" fill="none" stroke="#ff7eb6" stroke-width="3.2"/>`,
@@ -188,7 +194,8 @@ const ITEM_ART = {
    The head and everything worn on it (hair, hats, glasses, ears, earrings, face bits) are drawn
    in the head's own coordinates (face centre 110,100) and placed on the body with HEAD_T.
    Neck items and held items were drawn for the older, lower body, so NECK_T and HELD_T move them. */
-const HEAD_T = "translate(110 70) scale(.66) translate(-110 -100)";
+const HEAD_T = "translate(110 94) scale(.8) translate(-110 -100)";
+const BODY_T = "translate(110 306) scale(.97 .86) translate(-110 -306)";   // shorter, sturdier child body under a friendly-sized head
 const NECK_T = "translate(0 -38)";
 const HELD_T = "translate(140 201) scale(.8) translate(-152 -236)";
 function blend(h1, h2, t){
@@ -219,7 +226,7 @@ function avatarSVG(p, size=190, mood="happy", opts){
   for(const k in eq0){ const it0 = item(eq0[k]); if(!it0 || itemFits(it0, a)) eq[k] = eq0[k]; }
   const bg = item(eq.bg || "bg0") || item("bg0");
   const small = size < 80 && !(opts && opts.vb);
-  const vb = (opts && opts.vb) || (small ? [60,16,100,104] : [0,0,220,320]);
+  const vb = (opts && opts.vb) || (small ? [60,38,100,108] : [0,0,220,320]);
   const gid = "g" + Math.random().toString(36).slice(2,8);
   const eyeC = EYEC[a.eyeColor] || EYEC[0], skin = SKIN[a.skin] || SKIN[1], hc = HAIRC[a.hairColor] || HAIRC[1];
   let top = TOPC[a.top] || TOPC[1], bot = BOTC[a.bottom] || BOTC[0], shoe = SHOEC[a.shoes] || SHOEC[0];
@@ -236,7 +243,7 @@ function avatarSVG(p, size=190, mood="happy", opts){
   if(fullCos) dress = "none";
   const H = Math.round(size*vb[3]/vb[2]);
   let s = `<svg class="avsvg ${size>=150?"bob":""}" viewBox="${vb.join(" ")}" width="${size}" height="${H}" style="border-radius:${small?18:28}px;max-width:100%">
-    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg.c[0]}"/><stop offset="1" stop-color="${bg.c[1]}"/></linearGradient><radialGradient id="${gid}s" cx=".4" cy=".36" r=".75"><stop offset="0" stop-color="${lighter(skin,10)}"/><stop offset=".62" stop-color="${skin}"/><stop offset="1" stop-color="${darker(skin,30)}"/></radialGradient><linearGradient id="${gid}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lighter(hc,34)}"/><stop offset=".5" stop-color="${hc}"/><stop offset="1" stop-color="${darker(hc,34)}"/></linearGradient><radialGradient id="${gid}i" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="${lighter(eyeC,30)}"/><stop offset=".6" stop-color="${eyeC}"/><stop offset="1" stop-color="${darker(eyeC,55)}"/></radialGradient><radialGradient id="${gid}c"><stop offset="0" stop-color="#ff7b8c" stop-opacity=".28"/><stop offset="1" stop-color="#ff7b8c" stop-opacity="0"/></radialGradient></defs>
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg.c[0]}"/><stop offset="1" stop-color="${bg.c[1]}"/></linearGradient><radialGradient id="${gid}s" cx=".4" cy=".36" r=".75"><stop offset="0" stop-color="${lighter(skin,10)}"/><stop offset=".62" stop-color="${skin}"/><stop offset="1" stop-color="${darker(skin,30)}"/></radialGradient><linearGradient id="${gid}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lighter(hc,34)}"/><stop offset=".5" stop-color="${hc}"/><stop offset="1" stop-color="${darker(hc,34)}"/></linearGradient><radialGradient id="${gid}i" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="${lighter(eyeC,30)}"/><stop offset=".6" stop-color="${eyeC}"/><stop offset="1" stop-color="${darker(eyeC,55)}"/></radialGradient><radialGradient id="${gid}c"><stop offset="0" stop-color="#ff7b8c" stop-opacity=".38"/><stop offset="1" stop-color="#ff7b8c" stop-opacity="0"/></radialGradient></defs>
     <rect width="220" height="320" fill="url(#${gid})"/>`;
   // side-lit gradient across a shape that spans x1..x2
   let gn = 0, gd = "";
@@ -254,12 +261,13 @@ function avatarSVG(p, size=190, mood="happy", opts){
     if(eq.aura==="a4") s += ["#ff6b6b","#ffa94d","#ffd43b","#69db7c","#4dabf7","#9775fa"].map((c,i)=>`<circle cx="110" cy="166" r="${128-i*7}" fill="none" stroke="${c}" stroke-width="6" opacity=".55"/>`).join("");
   }
   // back items
+  s += `<g transform="${BODY_T}">`;
   if(eq.back==="b1") s += `<path d="M86 116 Q110 110 134 116 L168 302 Q110 310 52 302Z" fill="#e03131"/><path d="M86 116 Q110 110 134 116 L138 142 Q110 134 82 142Z" fill="#ff6b6b"/>${fold("M100 150 L88 296 M120 150 L132 296","#e03131")}`;
   s += `<g transform="translate(0 -36)">`;
   if(eq.back==="b2") s += `<ellipse cx="56" cy="186" rx="34" ry="54" fill="#ff8fd0" stroke="#c2338f" stroke-width="3" transform="rotate(24 56 186)"/><ellipse cx="164" cy="186" rx="34" ry="54" fill="#8fd0ff" stroke="#2b72b8" stroke-width="3" transform="rotate(-24 164 186)"/><circle cx="50" cy="178" r="9" fill="#fff" opacity=".7"/><circle cx="170" cy="178" r="9" fill="#fff" opacity=".7"/>`;
   if(eq.back==="b3") s += `<ellipse cx="54" cy="186" rx="32" ry="58" fill="#fff" stroke="#cbd5e1" stroke-width="3" transform="rotate(22 54 186)"/><ellipse cx="166" cy="186" rx="32" ry="58" fill="#fff" stroke="#cbd5e1" stroke-width="3" transform="rotate(-22 166 186)"/>`;
   if(eq.back==="b4") s += ["#ff6b6b","#ffd43b","#51cf66","#4dabf7","#9775fa"].map((c,i)=>`<ellipse cx="56" cy="186" rx="${36-i*5}" ry="${58-i*7}" fill="${c}" transform="rotate(24 56 186)"/><ellipse cx="164" cy="186" rx="${36-i*5}" ry="${58-i*7}" fill="${c}" transform="rotate(-24 164 186)"/>`).join("");
-  s += `</g>`;
+  s += `</g></g>`;
   // hair behind head
   s += `<g transform="${HEAD_T}">`;
   if(a.hair==="bob") s += `<rect x="58" y="68" width="104" height="84" rx="34" fill="url(#${gid}h)"/>`;
@@ -272,6 +280,7 @@ function avatarSVG(p, size=190, mood="happy", opts){
   if(a.hair==="ponytail") s += `<ellipse cx="172" cy="130" rx="14" ry="36" fill="url(#${gid}h)" transform="rotate(-20 172 130)"/>`;
   s += `</g>`;
   // legs and bottoms
+  s += `<g transform="${BODY_T}">`;
   const legs = !(cs==="o_mermaid" || cs==="o_gown");
   if(legs){
     s += limb(LEG,[10.5,7.6,5.8],hg(skin,86,109)) + limb(mirror(LEG),[10.5,7.6,5.8],hg(skin,111,134));
@@ -340,6 +349,7 @@ function avatarSVG(p, size=190, mood="happy", opts){
   if(eq.neck==="bn2") s += `<path d="M92 150 Q110 190 128 150" stroke="#b0bec5" stroke-width="2.2" fill="none"/><rect x="102" y="178" width="16" height="22" rx="7" fill="#cfd8dc" stroke="#78909c" stroke-width="1.5"/><circle cx="110" cy="184" r="2" fill="#78909c"/>`;
   if(eq.neck==="n4") s += `<path d="M92 150 Q110 180 128 150" stroke="#ffd43b" stroke-width="1.6" fill="none"/>${T(110,180,16,"💖")}`;
   s += `</g>`;
+  s += `</g>`;
   // the head and everything on it
   s += `<g transform="${HEAD_T}">`;
   if(a.hair==="braid") s += [0,1,2,3,4,5,6].map(i=>`<ellipse cx="${150+(i%2?3:-3)}" cy="${128+i*16}" rx="11" ry="11.5" fill="url(#${gid}h)"/><path d="M${142+(i%2?3:-3)} ${124+i*16} Q${150+(i%2?3:-3)} ${132+i*16} ${158+(i%2?3:-3)} ${124+i*16}" stroke="${darker(hc,40)}" stroke-width="1.6" fill="none" opacity=".5"/>`).join("") + `<circle cx="150" cy="232" r="6" fill="#ff7eb6"/>`;
@@ -348,6 +358,7 @@ function avatarSVG(p, size=190, mood="happy", opts){
   s += `<path d="M72 96 Q60 91 59 106 Q60 122 74 121Z" fill="${skin}"/><path d="M70 101 Q64 100 64 107 Q65 115 71 116" stroke="${darker(skin,40)}" stroke-width="1.8" fill="none" opacity=".45"/><path d="M148 96 Q160 91 161 106 Q160 122 146 121Z" fill="${skin}"/><path d="M150 101 Q156 100 156 107 Q155 115 149 116" stroke="${darker(skin,40)}" stroke-width="1.8" fill="none" opacity=".45"/>`;
   // face: oval with a soft jaw and chin
   s += `<path d="M70 98 Q69 54 110 54 Q151 54 150 98 Q150 124 140 138 Q128 152 110 152 Q92 152 80 138 Q70 124 70 98Z" fill="url(#${gid}s)"/><ellipse cx="98" cy="74" rx="14" ry="6" fill="#fff" opacity=".12"/>`;
+  s += `<path d="M66 100 Q80 78 110 80 Q140 78 154 100" stroke="${darker(skin,40)}" stroke-width="7" fill="none" opacity=".16" stroke-linecap="round"/><ellipse cx="86" cy="113" rx="7" ry="3.4" fill="#fff" opacity=".07"/><ellipse cx="134" cy="113" rx="7" ry="3.4" fill="#fff" opacity=".07"/>`;
   // hair front
   const cap = `<path d="M62 100 Q60 50 110 48 Q160 50 158 100 Q140 74 110 76 Q80 74 62 100Z" fill="url(#${gid}h)"/>`;
   const strands = `<g fill="none" stroke-linecap="round"><path d="M86 60 Q72 74 66 96 M100 54 Q86 66 78 84 M120 54 Q136 66 144 84 M134 60 Q150 74 154 96" stroke="${darker(hc,34)}" stroke-width="1.3" opacity=".4"/><path d="M108 51 Q98 62 92 76 M116 52 Q126 62 130 74" stroke="${lighter(hc,48)}" stroke-width="1.2" opacity=".35"/></g>`;
@@ -376,18 +387,16 @@ function avatarSVG(p, size=190, mood="happy", opts){
   if(eq.ears==="he_elf") s += `<path d="M66 98 L32 80 L66 120Z" fill="${skin}" stroke="#0001"/><path d="M154 98 L188 80 L154 120Z" fill="${skin}" stroke="#0001"/>`;
   if(eq.ears==="hu") s += `<path d="M110 -2 L94 56 L126 56Z" fill="#ffd54f" stroke="#e0a800" stroke-width="2"/><path d="M104 22 L117 27 M100 38 L120 43" stroke="#e0a800" stroke-width="3"/>`;
   // eyes: almond shape, iris, lids, crease
-  const exs = [94,126], ey = 102, E = a.eyes, lidC = "#2a1a14";
+  const exs = [92,128], ey = 102, E = a.eyes, lidC = "#2a1a14";
   const pt = (x,i)=>(dx,dy)=>`${(x+(i?1:-1)*dx).toFixed(1)} ${(ey+dy).toFixed(1)}`;   // dx points toward the outer corner
   const openEye = (x,i,o={})=>{
-    const P = pt(x,i), w = 10, cid = gid+"e"+i, ir = o.big?6.8:5.9, sx = i?1:-1;
-    const almond = `M${P(-w,1)} C${P(-5,-6.5)} ${P(5,-7.5)} ${P(w,-0.5)} C${P(5,5)} ${P(-5,5.5)} ${P(-w,1)}Z`;
+    const P = pt(x,i), w = 10.5, cid = gid+"e"+i, ir = o.big?7.6:6.8, sx = i?1:-1;
+    const almond = `M${P(-w,1)} C${P(-6,-9.5)} ${P(6,-10.5)} ${P(w,-0.5)} C${P(6,7.5)} ${P(-6,8)} ${P(-w,1)}Z`;
     let r = `<clipPath id="${cid}"><path d="${almond}"/></clipPath><path d="${almond}" fill="#fbf7f2"/>`;
-    r += `<g clip-path="url(#${cid})"><circle cx="${x}" cy="${ey-0.6}" r="${ir}" fill="url(#${gid}i)" stroke="${darker(eyeC,60)}" stroke-width=".9"/><circle cx="${x}" cy="${ey-0.6}" r="${(ir*.45).toFixed(2)}" fill="#111"/><circle cx="${x+1.9}" cy="${ey-2.8}" r="${(ir*.27).toFixed(2)}" fill="#fff"/><circle cx="${x-1.7}" cy="${ey+1.5}" r="${(ir*.12).toFixed(2)}" fill="#fff" opacity=".8"/>${o.big?`<circle cx="${x-2.4}" cy="${ey-2.4}" r=".9" fill="#fff"/>`:""}<path d="M${P(-w,1)} C${P(-5,-6.5)} ${P(5,-7.5)} ${P(w,-0.5)}" stroke="#000" stroke-width="3" opacity=".16" fill="none"/></g>`;
-    r += `<path d="M${P(-w-0.5,1.2)} C${P(-5,-7)} ${P(5,-8)} ${P(w+1,-0.6)}" stroke="${lidC}" stroke-width="2.1" fill="none" stroke-linecap="round"/>`;
-    r += `<path d="M${P(-6,-8.6)} Q${P(1,-12.4)} ${P(8,-6.4)}" stroke="${darker(skin,42)}" stroke-width="1" fill="none" opacity=".45"/>`;
-    r += `<path d="M${P(-6,4.2)} Q${P(1,6.6)} ${P(7.5,2.6)}" stroke="${darker(skin,42)}" stroke-width=".9" fill="none" opacity=".35"/>`;
-    if(o.lash) r += `<path d="M${P(w+0.6,-0.8)} l${sx*3.2} -2.4 M${P(6.5,-4.8)} l${sx*2.6} -3.2 M${P(3.2,-6.8)} l${sx*1.4} -3.4" stroke="${lidC}" stroke-width="1.3" stroke-linecap="round"/>`;
-    if(o.lid) r += `<path d="M${P(-w-1,1.6)} C${P(-5,-8)} ${P(5,-9)} ${P(w+1.6,-0.8)} L${P(w+1.6,1.2)} Q${P(0,1.8)} ${P(-w-1,1.6)}Z" fill="${skin}"/><path d="M${P(-w,1.4)} Q${P(0,2.4)} ${P(w+1,0.6)}" stroke="${lidC}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    r += `<g clip-path="url(#${cid})"><circle cx="${x}" cy="${ey-0.6}" r="${ir}" fill="url(#${gid}i)" stroke="${darker(eyeC,60)}" stroke-width=".9"/><circle cx="${x}" cy="${ey-0.6}" r="${(ir*.45).toFixed(2)}" fill="#111"/><circle cx="${x+2.6}" cy="${ey-3.4}" r="${(ir*.32).toFixed(2)}" fill="#fff"/><circle cx="${x-2.4}" cy="${ey+2.4}" r="${(ir*.15).toFixed(2)}" fill="#fff" opacity=".85"/>${o.big?`<circle cx="${x-2.4}" cy="${ey-2.4}" r=".9" fill="#fff"/>`:""}<path d="M${P(-w,1)} C${P(-6,-9.5)} ${P(6,-10.5)} ${P(w,-0.5)}" stroke="#000" stroke-width="3" opacity=".1" fill="none"/></g>`;
+    r += `<path d="M${P(-w-0.5,1.2)} C${P(-6,-10)} ${P(6,-11)} ${P(w+1,-0.6)}" stroke="${lidC}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    if(o.lash) r += `<path d="M${P(w+0.4,-1.2)} l${sx*3.4} -2.4 M${P(7.4,-6.8)} l${sx*2.8} -3 M${P(3.6,-9.2)} l${sx*1.4} -3.4" stroke="${lidC}" stroke-width="1.3" stroke-linecap="round"/>`;
+    if(o.lid) r += `<path d="M${P(-w-1,1.6)} C${P(-6,-12)} ${P(6,-13)} ${P(w+1.6,-0.8)} L${P(w+1.6,1.2)} Q${P(0,1.8)} ${P(-w-1,1.6)}Z" fill="${skin}"/><path d="M${P(-w,1.4)} Q${P(0,2.4)} ${P(w+1,0.6)}" stroke="${lidC}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
     return r;
   };
   const closedEye = (x,i)=>{ const P = pt(x,i), sx = i?1:-1; return `<path d="M${P(-9,1)} Q${P(0,-6.5)} ${P(9.5,1)}" stroke="${lidC}" stroke-width="2.2" fill="none" stroke-linecap="round"/>${girl?`<path d="M${P(9.5,1)} l${sx*3} -1.6 M${P(6.5,-2.4)} l${sx*2.4} -2.6" stroke="${lidC}" stroke-width="1.2" stroke-linecap="round"/>`:""}<path d="M${P(-6,5)} Q${P(0,7.4)} ${P(6,5)}" stroke="${darker(skin,42)}" stroke-width=".9" fill="none" opacity=".4"/>`; };
@@ -396,14 +405,14 @@ function avatarSVG(p, size=190, mood="happy", opts){
   if(E==="lashes") s += exs.map((x,i)=>openEye(x,i,{lash:true})).join("");
   if(E==="happy") s += exs.map((x,i)=>closedEye(x,i)).join("");
   if(E==="sleepy") s += exs.map((x,i)=>openEye(x,i,{lid:true,lash:girl})).join("");
-  if(E==="wink") s += openEye(94,0,{lash:girl}) + closedEye(126,1);
+  if(E==="wink") s += openEye(92,0,{lash:girl}) + closedEye(128,1);
   if(E==="stars") s += exs.map((x,i)=>openEye(x,i,{lash:girl}) + T(x,ey+4.6,13,"⭐")).join("");
   if(E==="hearts") s += exs.map((x,i)=>openEye(x,i,{lash:girl}) + T(x,ey+4.6,13,"💗")).join("");
   // brows: thicker near the nose, tapering outward
   const browC = darker(hc,12);
-  s += exs.map((x,i)=>{ const P = pt(x,i); return `<path d="M${P(-9,-12.4)} Q${P(0,-19)} ${P(11.5,-13.6)} Q${P(1,-16)} ${P(-9,-9.6)}Z" fill="${browC}"/>`; }).join("");
-  // nose
-  s += `<path d="M107 104 Q105.5 115 104.5 120" stroke="${darker(skin,34)}" stroke-width="1.3" fill="none" opacity=".35" stroke-linecap="round"/><path d="M102.6 121.6 Q105.6 126 110 125 Q114.4 126 117.4 121.6" stroke="${darker(skin,40)}" stroke-width="1.7" fill="none" opacity=".6" stroke-linecap="round"/><ellipse cx="106.4" cy="123.4" rx="1.7" ry="1" fill="${darker(skin,55)}" opacity=".45"/><ellipse cx="113.6" cy="123.4" rx="1.7" ry="1" fill="${darker(skin,55)}" opacity=".45"/><ellipse cx="110" cy="119.6" rx="2.2" ry="1.5" fill="#fff" opacity=".3"/>`;
+  s += exs.map((x,i)=>{ const P = pt(x,i); return `<path d="M${P(-8.5,-16)} Q${P(1,-22.5)} ${P(11.5,-17)} Q${P(1,-19.4)} ${P(-8.5,-13.4)}Z" fill="${browC}" opacity=".95"/>`; }).join("");
+  // nose: small and soft, lightly shaded down one side
+  s += `<path d="M106.6 106 Q105.4 114 105.6 119" stroke="${darker(skin,34)}" stroke-width="2.2" fill="none" opacity=".18" stroke-linecap="round"/><path d="M105.5 121 Q110 125 114.5 121" stroke="${darker(skin,36)}" stroke-width="1.8" fill="none" opacity=".5" stroke-linecap="round"/><ellipse cx="110" cy="118.5" rx="2.6" ry="1.8" fill="#fff" opacity=".35"/>`;
   // cheeks
   s += `<circle cx="84" cy="121" r="11" fill="url(#${gid}c)"/><circle cx="136" cy="121" r="11" fill="url(#${gid}c)"/>`;
   // mouth
@@ -414,7 +423,7 @@ function avatarSVG(p, size=190, mood="happy", opts){
   else if(M==="grin") s += `<path d="M99 131 Q110 133.5 121 131 Q119 142 110 142.5 Q101 142 99 131Z" fill="${mIn}" stroke="${lipC}" stroke-width="1.8"/><path d="M100.6 132 Q110 134.2 119.4 132 L118.7 135 Q110 136.4 101.3 135Z" fill="#fff"/>`;
   else if(M==="cat") s += upperLip + `<path d="M100 133 Q110 139.5 120 133" stroke="${lipD}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M103 137 Q110 141.5 117 137" stroke="${lipC}" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".7"/><path d="M98 131.5 Q97 134 98.6 135.4 M122 131.5 Q123 134 121.4 135.4" stroke="${darker(skin,38)}" stroke-width="1" fill="none" opacity=".6"/>`;
   else if(M==="tongue") s += `<path d="M100 132 Q110 136 120 132 Q118 140 110 140.5 Q102 140 100 132Z" fill="${mIn}" stroke="${lipC}" stroke-width="1.6"/><path d="M104 137 Q110 145 116 137 Q110 135.5 104 137Z" fill="#e66b7d" stroke="${lipD}" stroke-width=".8"/>`;
-  else s += upperLip + `<path d="M100 132 Q110 139 120 132" stroke="${lipD}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M102.5 135.6 Q110 141.8 117.5 135.6 Q110 138.6 102.5 135.6Z" fill="${lipC}"/>`;
+  else s += upperLip + `<path d="M97 130 Q110 142 123 130" stroke="${lipD}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M101.5 135.4 Q110 143.6 118.5 135.4 Q110 139.6 101.5 135.4Z" fill="${lipC}"/>`;
   // face extras
   if(eq.face==="f1") s += [[82,114],[90,118],[76,119],[86,122],[138,114],[130,118],[144,119],[134,122]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.5" fill="#a0522d" opacity=".7"/>`).join("");
   if(eq.face==="f2") s += T(76,128,16,"✨")+T(144,128,16,"✨");
@@ -440,14 +449,14 @@ function avatarSVG(p, size=190, mood="happy", opts){
   if(gl) s += ITEM_ART[gl.id] ? ITEM_ART[gl.id]() : T(110,114,58,gl.icon);
   if(ht) s += ITEM_ART[ht.id] ? ITEM_ART[ht.id]() : T(110,68,70,ht.icon);
   s += `</g>`;
-  if(hd && !small){ s += `<g transform="${HELD_T}">`; if(ITEM_ART[hd.id]) s += ITEM_ART[hd.id](); else if(hd.id==="w8") s += T(176,150,46,"✌️"); else s += T(174,256,48,hd.icon); s += `</g>`; }
+  if(hd && !small){ s += `<g transform="${BODY_T}"><g transform="${HELD_T}">`; if(ITEM_ART[hd.id]) s += ITEM_ART[hd.id](); else if(hd.id==="w8") s += T(176,150,46,"✌️"); else s += T(174,256,48,hd.icon); s += `</g></g>`; }
   if(pet && !small){ const pc = PET_COLORS[a.petColor|0]; if(pc && pc.c){ s += petFilter(gid+"pc", pc.c) + T(36,304,56,pet.icon,`filter="url(#${gid}pc)"`); } else s += T(36,304,56,pet.icon); }
   return s + `<defs>${gd}</defs></svg>`;
 }
 
 
 /* A small preview of a shop item, drawn on a starter avatar so the shop shows how it really looks */
-const THUMB_VB = {hat:[50,-4,120,118], glasses:[64,32,92,80], earrings:[62,44,96,82], face:[64,32,92,80], ears:[50,-4,120,118], hairacc:[50,-4,120,118], neck:[60,78,100,96], costume:[0,0,220,320], back:[0,0,220,320], aura:[0,0,220,320], held:[104,118,104,120], pet:[0,240,78,78], bg:[0,0,220,320]};
+const THUMB_VB = {hat:[44,4,132,136], glasses:[62,54,96,84], earrings:[56,56,108,96], face:[62,54,96,84], ears:[44,4,132,136], hairacc:[44,4,132,136], neck:[60,114,100,96], costume:[0,0,220,320], back:[0,0,220,320], aura:[0,0,220,320], held:[100,140,110,128], pet:[0,240,78,78], bg:[0,0,220,320]};
 function itemThumb(it, style){
   const sty = STYLE_PRESETS[style==="boy"?"boy":"girl"];
   const eq = {bg:"bg0"}; eq[it.slot] = it.id;
