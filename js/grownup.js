@@ -208,7 +208,7 @@ function changeYearDialog(p){
 }
 /* the name of a level, for the grown-up level list */
 function levelName(ch, lv){
-  const A = {c1:WORD_LEVELS, c4:PICTURE_LEVELS, c5:DETECTIVE, c8:READING, c7:MATH_LEVELS, c9:TIME_LEVELS, c10:WONDER_LEVELS, c11:GEO_LEVELS, c12:COUNTRY_LEVELS, c13:SCI_LEVELS_LIVING, c14:SCI_LEVELS_LAB}[ch];
+  const A = {c1:WORD_LEVELS, c4:PICTURE_LEVELS, c5:DETECTIVE, c8:READING, c7:MATH_LEVELS, c9:TIME_LEVELS, c10:WONDER_LEVELS, c11:GEO_LEVELS, c12:COUNTRY_LEVELS, c13:SCI_LEVELS_LIVING, c14:SCI_LEVELS_LAB, c15:TT_LEVELS, c16:GRAMMAR_LEVELS, c17:AUS_LEVELS}[ch];
   if(A && A[lv-1]) return A[lv-1].name;
   if(ch==="c2") return "Sound group "+lv+": "+(SOUND_GROUPS[lv]||[]).map(x=>x[0]).join(" ");
   if(ch==="c3" && LESSONS[lv-1]) return `The digraph “${LESSONS[lv-1].dg}”`;
