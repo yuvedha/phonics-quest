@@ -93,3 +93,12 @@ input.pin{font-family:inherit;font-size:28px;text-align:center;width:80%;max-wid
 .thumb svg{max-width:92px;height:auto;border-radius:16px;animation:none!important}
 
 @media(max-width:560px){.top .lbl{display:none}.top .small{padding:6px 9px}}
+
+/* quest maps */
+.qmap{max-width:520px;margin:0 auto 14px;border-radius:26px;overflow:hidden;box-shadow:0 5px 0 #f0c6e0;border:3px solid #fff}
+.qsvg{display:block;width:100%;height:auto}
+.qnode{cursor:pointer}.qnode:focus{outline:none}.qnode:focus circle{stroke:#3b2a5a}
+.qnode:not(.qlocked):hover{filter:brightness(1.08)}
+.qring{transform-box:fill-box;transform-origin:center;animation:qpulse 1.4s ease-in-out infinite}
+@keyframes qpulse{50%{transform:scale(1.14);opacity:.4}}
+.starrow{color:#ffc300;letter-spacing:2px;text-shadow:0 2px 0 #b8860b55;white-space:nowrap}.starrow .off{color:#0000001f;text-shadow:none}

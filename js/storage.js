@@ -34,6 +34,7 @@ function ensure(p){
   CHS.forEach(k=>{ p.done[k] = p.done[k] || {}; p.prog[k] = p.prog[k] || 1; });
   p.c6 = p.c6 || {seen:{}, recent:[], count:0};
   p.log = p.log || [];
+  if(!p.stars5){ const up = {2:3, 3:4}; CHS.forEach(k=>{ const d = p.done[k]; Object.keys(d).forEach(l=>{ d[l] = up[d[l]] || d[l]; }); }); p.log.forEach(x=>{ x.st = up[x.st] || x.st; }); p.stars5 = 1; }   // stars were out of 3, now out of 5
   p.daily = p.daily || {date:"", chapters:[], count:0};
   p.streak = p.streak || {last:"", n:0};
   p.points = p.points || 0;

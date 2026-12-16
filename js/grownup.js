@@ -34,7 +34,7 @@ function reportScreen(){
     const recent = log.filter(x=>x.ch===ch).slice(-6), ravg = recent.length ? recent.reduce((a,x)=>a+x.st,0)/recent.length : 0;
     const daily = !!CH[ch].daily, played = daily ? (p.c6&&p.c6.count||0) : n;
     let tag = "new", txt = "Not started yet";
-    if(played){ const a = recent.length ? ravg : avg; if(a>=2.5){ tag="strong"; txt="Doing great"; } else if(a>=1.8){ tag="ok"; txt="Going well"; } else { tag="work"; txt="Needs more practice"; } }
+    if(played){ const a = recent.length ? ravg : avg; if(a>=3.8){ tag="strong"; txt="Doing great"; } else if(a>=2.6){ tag="ok"; txt="Going well"; } else { tag="work"; txt="Needs more practice"; } }
     const stuck = !daily && p.prog[ch] <= CH[ch].max && (d[p.prog[ch]]||0) === 1 ? p.prog[ch] : 0;
     return {ch, n, avg, ravg, daily, played, tag, txt, stuck, pct: daily ? 0 : Math.round(n/CH[ch].max*100)};
   });
@@ -79,7 +79,7 @@ function reportScreen(){
     <div style="font-size:14px;text-align:center">Levels finished each day. The day-by-day record starts from when this report was added.</div>
     <h3>How she's doing in each chapter</h3>
     ${chs.map(c=>`<div class="rchap"><div class="rtop"><b>${CH[c.ch].icon} ${CH[c.ch].name}</b><span class="rtag ${c.tag}">${c.txt}</span></div>
-      ${c.daily ? `<div style="font-size:16px">Finished ${c.played} time${c.played===1?"":"s"}</div>` : `${bar(c.pct)}<div style="font-size:16px">${c.n} of ${CH[c.ch].max} levels finished${c.n?` · average ${c.avg.toFixed(1)} ⭐`:""}</div>`}</div>`).join("")}
+      ${c.daily ? `<div style="font-size:16px">Finished ${c.played} time${c.played===1?"":"s"}</div>` : `${bar(c.pct)}<div style="font-size:16px">${c.n} of ${CH[c.ch].max} levels finished${c.n?` · average ${c.avg.toFixed(1)} of 5 ⭐`:""}</div>`}</div>`).join("")}
     <h3>🌟 Strengths</h3>
     <p style="font-size:18px">${strongs.length ? strongs.map(c=>CH[c.ch].icon+" "+CH[c.ch].name).join(", ")+" are going really well. " : ""}${mastered ? `She has got <b>${mastered}</b> word${mastered===1?"":"s"} and skills right again and again.` : (strongs.length?"":"Strengths will show up as she plays more.")}</p>
     <h3>🔍 Areas to improve</h3>

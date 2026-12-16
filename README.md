@@ -4,7 +4,7 @@ A fun phonics game for early readers: sight words, digraph lessons, picture ques
 daily levels, and a dress-up avatar earned with points.
 
 ## Files
-- `index.html`: the page shell. `style.css` is the look, `js/` is the app code in the order it loads (config, avatar-data, storage, helpers, screens, ch-phonics, ch-generated, ch-reading, ch-picture, grownup, start). `content/` is all the learning content and question generators.
+- `index.html`: the page shell. `style.css` is the look, `js/` is the app code in the order it loads (config, avatar-data, storage, helpers, screens, quest-map, ch-phonics, ch-generated, ch-reading, ch-picture, grownup, start). `content/` is all the learning content and question generators.
 - `tests/` and `.github/workflows/test.yml`: automatic tests (see Testing below)
 - `content/content.js`: all the phonics lessons and levels. Add new levels at the END of the lists (the other subjects live in `content/maths.js`, `reading.js`, `gk.js`, `geo.js`, `science.js`)
   in the "NEW LEVELS" section so progress is not disturbed.

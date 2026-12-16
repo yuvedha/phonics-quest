@@ -82,8 +82,8 @@ function subjectScreen(id){
       const lv = todayLevel(p,ch), done = d.chapters.includes(ch), st = p.done[ch][lv]||0;
       if(ch==="c6" && !c6Ready(p)) return `<div class="card ch" style="margin:8px 0;padding:12px;opacity:.7"><div><h3>${CH[ch].icon} ${CH[ch].name} 🔒</h3><div style="font-size:16px">Finish a Digraph Lesson (Chapter 3) to unlock the daily test.</div></div></div>`;
       return `<div class="card ch ${done?"":"today"}" style="margin:8px 0;padding:12px"><div><h3>${CH[ch].icon} ${CH[ch].name} ${done?"✅":""}</h3>
-        <div style="font-size:16px">${CH[ch].about}</div><div style="font-size:18px"><b>${CH[ch].daily?"Today's test":"Today: Level "+lv}</b> ${"⭐".repeat(st)}</div></div>
-        <div style="text-align:center"><button class="ok" data-play="${ch}">${done?"Again":"Play"} ▶</button>${CH[ch].daily?"":`<br><button class="small ghost" data-menu="${ch}">All levels</button>`}</div></div>`;
+        <div style="font-size:16px">${CH[ch].about}</div><div style="font-size:18px"><b>${CH[ch].daily?"Today's test":"Today: Level "+lv}</b> ${st?starRow(st,18):""}</div></div>
+        <div style="text-align:center"><button class="ok" data-play="${ch}">${done?"Again":"Play"} ▶</button>${CH[ch].daily?"":`<br><button class="small ghost" data-menu="${ch}">🗺️ Map</button>`}</div></div>`;
     }).join("")}</div>`, ()=>{
     $$("[data-play]").forEach(b=>b.onclick=()=>{ const ch = b.dataset.play; backTo = ()=>MENU[ch](); RUN[ch](todayLevel(p,ch)); });
     $$("[data-menu]").forEach(b=>b.onclick=()=>MENU[b.dataset.menu]());
@@ -167,16 +167,7 @@ function closet(){
    LEVEL MENUS, PROGRESS AND FINISH SCREEN
    ============================================================= */
 const MENU = {}, RUN = {};
-function levelMenu(ch, rows){
-  backTo = ()=>subjectScreen(subjectOf(ch));
-  const p = P(), cur = todayLevel(p, ch);
-  view(`<div class="card"><h2>${CH[ch].icon} ${CH[ch].name}</h2><p style="font-size:18px">${CH[ch].about}</p>
-    ${rows.map((r,i)=>{
-      const lv = i+1, st = p.done[ch][lv]||0, locked = lv > cur;
-      return `<div class="card ch ${lv===cur?"today":""}" style="margin:8px 0;padding:12px"><div><h3>Level ${lv}${lv===cur?" ⭐ Today":""}</h3><div style="font-size:16px">${r}</div><div style="font-size:22px">${"⭐".repeat(st)}${"☆".repeat(3-st)}</div></div>
-        <button class="${locked?"ghost":"ok"}" data-lv="${lv}" ${locked?"disabled":""}>${locked?"🔒":"Play ▶"}</button></div>`;
-    }).join("")}</div>`, ()=>{ $$("[data-lv]").forEach(b=>b.onclick=()=>{ backTo = ()=>MENU[ch](); RUN[ch](+b.dataset.lv); }); });
-}
+/* levelMenu (the quest map) lives in js/quest-map.js */
 
 function recordLevelDone(ch, level, stars){
   const p = P(), notes = [], d = todayStr();
@@ -197,16 +188,16 @@ function recordLevelDone(ch, level, stars){
   saveDB(); return notes;
 }
 function finishScreen(ch, level, run, ratio, hi=0.8, mid=0.5){
-  const stars = ratio>hi?3:ratio>mid?2:1, bonus = 10 + stars*5;
+  const stars = starsFor(ratio, hi, mid), bonus = 10 + stars*3;
   addPoints(bonus);
   const notes = recordLevelDone(ch, level, stars), p = P();
   const nextLevel = (level < CH[ch].max && level+1 <= p.prog[ch]) ? level+1 : level;
   sndWin(); confetti();
   view(`<div class="card"><h1>🎉 Level complete! 🎉</h1><div>${avatarSVG(p,230,"cheer")}</div>
-    <div style="font-size:44px">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div>
+    <div>${starRow(stars,52)}</div><p style="font-size:22px;margin:4px 0"><b>${STAR_WORDS[stars]}</b></p>
     <p style="font-size:24px">You earned <b>${run.pts+bonus} ⭐</b> (${bonus} bonus!)</p>
     ${notes.map(n=>`<div class="pill">${n}</div>`).join("")}
-    <div><button class="ok" id="next">${nextLevel>level ? "Next level ▶" : "Play again"}</button><button id="shop">👗 Visit the shop</button><button class="ghost" id="menu">Levels</button><button class="ghost" id="hm">🏠 Home</button></div></div>`, ()=>{
+    <div><button class="ok" id="next">${nextLevel>level ? "Next level ▶" : "Play again"}</button><button id="shop">👗 Visit the shop</button><button class="ghost" id="menu">🗺️ Map</button><button class="ghost" id="hm">🏠 Home</button></div></div>`, ()=>{
       $("#next").onclick = ()=>RUN[ch](nextLevel); $("#shop").onclick = closet; $("#menu").onclick = MENU[ch]; $("#hm").onclick = home;
     });
 }
