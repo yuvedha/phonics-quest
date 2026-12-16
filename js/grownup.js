@@ -186,7 +186,7 @@ function showGrownUp(tab){
       on("cloudDel", ()=>askConfirm("Delete your cloud account and everything saved online? Progress on this device stays.", "Delete account", async()=>{ const r = await Cloud.deleteAll(); CS.msg = r.ok ? "" : r.error; showGrownUp(); }));
       on("exp", ()=>{ downloadBackup(); showGrownUp(); });
       on("inst", async()=>{ INSTALL.prompt(); await INSTALL.userChoice; INSTALL = null; showGrownUp(); });
-      on("cloudIn", ()=>cloudSignInScreen());
+      on("cloudIn", ()=>cloudSignInScreen("", {mode:"in", back:()=>showGrownUp("settings")}));
       const cn = $("#cloudNow"); if(cn) cn.onclick = async()=>{ cn.disabled = true; await cloudSync(); showGrownUp(); };
       on("cloudOut", async()=>{ await Cloud.signOut(); showGrownUp(); });
       on("fsPick", async()=>{ await fsPick(); showGrownUp(); });

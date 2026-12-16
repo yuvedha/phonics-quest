@@ -212,3 +212,11 @@ body.hastabs #app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 /* ---- grown-up tabs ---- */
 .gutabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0 12px}
 .gutabs .opt{flex:1;min-width:110px;margin:0}
+
+/* grown-up sign-in */
+.signin input[type=email],.signin .pwrow input{font-family:inherit;font-size:22px;padding:10px 14px;border-radius:14px;border:4px solid #d2b8ff;width:min(400px,100%)}
+.signin .pwrow{display:flex;justify-content:center;align-items:center;gap:6px;margin:10px auto;max-width:400px}
+.signin .pwrow input{flex:1;min-width:0}
+.signin .eye{margin:0;padding:8px 10px;font-size:20px}
+.signin .gutabs{justify-content:center}
+.signnote{font-size:14px;opacity:.8;max-width:420px;margin:12px auto 0}

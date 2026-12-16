@@ -9,7 +9,7 @@ function profilesScreen(){
       $$("[data-id]").forEach(b=>b.onclick=()=>{ DB.current = b.dataset.id; saveDB(); applyTheme(); home(); });
       $("#newP").onclick = ()=>createProfile();
       $("#gAll").onclick = ()=>askPin("Grown-up corner", grownUpAll);
-      const gc = $("#gCloud"); if(gc) gc.onclick = ()=>cloudSignInScreen();
+      const gc = $("#gCloud"); if(gc) gc.onclick = ()=>cloudSignInScreen("", {mode:"in", back:null});
     }, {bare:true});
 }
 const optRow = (label,key,arr,cur) => `<div style="margin:8px 0"><b>${label}</b><div class="row">${arr.map(([k,n])=>`<button class="opt ${cur===k?"on":"ghost"}" data-sel="${key}" data-val="${k}">${n}</button>`).join("")}</div></div>`;
@@ -66,7 +66,7 @@ function createProfile(){
       <div style="text-align:center;margin-top:10px"><b>🎒 My school year</b> <span style="font-size:15px">(grown-ups can help)</span>${yearPicker(draft.year)}</div>
       ${lookEditor(draft.avatar)}<hr style="border:none;border-top:3px dotted #ead9ff">${clothesEditor(draft.avatar)}</div></div>
       <div><button class="ok" id="go">Let's play! ▶</button>${DB.profiles.length?`<button class="ghost" id="cancel">Back</button>`:""}${(!DB.profiles.length && FS.handle)?`<div><button class="small alt" id="fsRest">📂 Restore from my auto-save file</button></div>`:""}${(typeof Cloud!=="undefined" && Cloud.on && !Cloud.user())?`<div><button class="small alt" id="cloudFirst">☁️ Sign in to get my progress</button></div>`:""}</div></div>`, ()=>{
-        const cf = $("#cloudFirst"); if(cf) cf.onclick = ()=>cloudSignInScreen();
+        const cf = $("#cloudFirst"); if(cf) cf.onclick = ()=>cloudSignInScreen("", {mode:"in", back:null});
         const fr = $("#fsRest"); if(fr) fr.onclick = fsRestore;
         $("#nm").oninput = e=>{ draft.name = e.target.value; };
         $$("[data-yr]").forEach(b=>b.onclick=()=>{ draft.name = $("#nm").value; draft.year = b.dataset.yr; const y=window.scrollY; draw(); window.scrollTo(0,y); });

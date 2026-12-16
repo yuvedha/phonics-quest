@@ -141,19 +141,61 @@ function scheduleCloud(){
   clearTimeout(CS.timer); CS.timer = setTimeout(()=>{ cloudSync(); }, 8000);
 }
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden && typeof Cloud!=="undefined" && Cloud.user()){ clearTimeout(CS.timer); cloudSync(); } });
-function cloudSignInScreen(msg){
-  view(`<div class="card"><h2>☁️ Sign in to get my progress</h2>
-    <p style="font-size:18px">Use the grown-up's email and password for Little Explorers Quest.</p>
-    <p><input type="email" id="cem" placeholder="Email" autocomplete="username" style="width:min(320px,90%)"></p>
-    <p><input type="password" id="cpw" placeholder="Password (6+ characters)" autocomplete="current-password" style="width:min(320px,90%)"></p>
-    <div class="msg bad-t">${msg||""}</div>
-    <div><button class="ok" id="cin">Sign in</button><button class="ghost" id="cup">Create account</button><button class="ghost" id="cback">Back</button></div></div>`, ()=>{
-    const go = async fn=>{ const e=$("#cem").value.trim(), p=$("#cpw").value; if(!e||!p) return cloudSignInScreen("Please type your email and password.");
-      $("#cin").disabled = $("#cup").disabled = true; const r = await fn(e,p);
+/* Grown-up sign-in for cloud sync. Passwords go straight to Firebase Authentication over HTTPS; the app never stores them. */
+const SIGNIN = {mode:"in", email:""};
+function cloudSignInScreen(msg, opts){
+  opts = opts || {}; if(opts.mode) SIGNIN.mode = opts.mode; if(opts.back !== undefined) SIGNIN.back = opts.back;
+  const m = SIGNIN.mode, back = ()=> SIGNIN.back ? SIGNIN.back() : (DB.profiles.length ? profilesScreen() : createProfile());
+  const pw = (id, ph, ac) => `<div class="pwrow"><input type="password" id="${id}" placeholder="${ph}" autocomplete="${ac}"><button type="button" class="small ghost eye" data-eye="${id}" aria-label="Show password">👁</button></div>`;
+  const tabs = m==="reset" ? "" : `<div class="gutabs" role="tablist">
+      <button class="opt ${m==="in"?"on":"ghost"}" data-sm="in" role="tab" aria-selected="${m==="in"}">Sign in</button>
+      <button class="opt ${m==="up"?"on":"ghost"}" data-sm="up" role="tab" aria-selected="${m==="up"}">Create account</button></div>`;
+  const body = m==="reset" ? `
+      <h2>🔑 Reset your password</h2>
+      <p style="font-size:18px">Type the grown-up's email. We'll email a link to choose a new password.</p>
+      <p><input type="email" id="cem" placeholder="Email" autocomplete="username" value="${esc(SIGNIN.email)}"></p>`
+    : m==="up" ? `
+      <h2>☁️ Create a grown-up account</h2>
+      <p style="font-size:18px">For grown-ups only. It keeps progress safe and lets it move between devices. We never ask for a child's name or email.</p>
+      <p><input type="email" id="cem" placeholder="Grown-up's email" autocomplete="username" value="${esc(SIGNIN.email)}"></p>
+      ${pw("cpw","Password (8+ characters)","new-password")}${pw("cpw2","Type the password again","new-password")}`
+    : `
+      <h2>☁️ Sign in to get my progress</h2>
+      <p style="font-size:18px">Use the grown-up's email and password for Little Explorers Quest.</p>
+      <p><input type="email" id="cem" placeholder="Email" autocomplete="username" value="${esc(SIGNIN.email)}"></p>
+      ${pw("cpw","Password","current-password")}
+      <p style="margin:4px 0"><button class="small ghost" id="cforgot">Forgot password?</button></p>`;
+  const go = m==="reset" ? "Email me a reset link" : m==="up" ? "Create account" : "Sign in";
+  view(`<div class="card signin">${tabs}${body}
+    <div class="msg ${opts.ok?"good-t":"bad-t"}" role="status">${msg||""}</div>
+    <div><button class="ok" id="cgo">${go}</button><button class="ghost" id="cback">${m==="reset"?"Back to sign in":"Back"}</button></div>
+    <p class="signnote">🔒 Your password is checked by Google's secure sign-in service (Firebase). This app never sees or stores it.</p></div>`, ()=>{
+    const em = $("#cem"); em.oninput = ()=>{ SIGNIN.email = em.value.trim(); };
+    $$("[data-sm]").forEach(b=>b.onclick=()=>cloudSignInScreen("", {mode:b.dataset.sm}));
+    $$("[data-eye]").forEach(b=>b.onclick=()=>{ const i = $("#"+b.dataset.eye), show = i.type==="password"; i.type = show ? "text" : "password"; b.textContent = show ? "🙈" : "👁"; b.setAttribute("aria-label", show ? "Hide password" : "Show password"); });
+    const f = $("#cforgot"); if(f) f.onclick = ()=>cloudSignInScreen("", {mode:"reset"});
+    $("#cback").onclick = ()=> m==="reset" ? cloudSignInScreen("", {mode:"in"}) : back();
+    const run = async ()=>{
+      const e = em.value.trim(); SIGNIN.email = e;
+      if(!e) return cloudSignInScreen("Please type your email address.");
+      if(m==="reset"){
+        $("#cgo").disabled = true; const r = await Cloud.reset(e);
+        return r.ok ? cloudSignInScreen("If there's an account for that email, a reset link is on its way. Check your inbox and spam folder.", {mode:"in", ok:true}) : cloudSignInScreen(r.error);
+      }
+      const p = $("#cpw").value;
+      if(!p) return cloudSignInScreen("Please type your password.");
+      if(m==="up"){
+        if(p.length < 8) return cloudSignInScreen("Please use a password with at least 8 characters.");
+        if(p !== $("#cpw2").value) return cloudSignInScreen("The two passwords don't match.");
+      }
+      $("#cgo").disabled = true; const r = await (m==="up" ? Cloud.signUp(e,p) : Cloud.signIn(e,p));
       if(!r.ok) return cloudSignInScreen(r.error);
-      await cloudSync(); DB.profiles.length ? (DB.profiles.length===1 ? (DB.current=DB.profiles[0].id, home()) : profilesScreen()) : createProfile(); };
-    $("#cin").onclick = ()=>go(Cloud.signIn); $("#cup").onclick = ()=>go(Cloud.signUp);
-    $("#cback").onclick = ()=> DB.profiles.length ? profilesScreen() : createProfile();
+      SIGNIN.mode = "in"; await cloudSync();
+      if(SIGNIN.back) return SIGNIN.back();
+      DB.profiles.length ? (DB.profiles.length===1 ? (DB.current=DB.profiles[0].id, home()) : profilesScreen()) : createProfile();
+    };
+    $("#cgo").onclick = run;
+    $$(".signin input").forEach(i=>i.onkeydown = ev=>{ if(ev.key==="Enter") run(); });
   }, {bare:true});
 }
 function dailyNow(p){ return p.daily.date===todayStr() ? p.daily : {date:todayStr(), chapters:[], count:0}; }
