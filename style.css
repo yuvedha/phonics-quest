@@ -222,3 +222,8 @@ body.hastabs #app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .signnote{font-size:14px;opacity:.8;max-width:420px;margin:12px auto 0}
 
 .micnote{background:#fff8d6;border-radius:14px;padding:8px 12px;margin:8px 0;font-size:17px}
+
+.mq.long{font-size:24px;line-height:1.35;font-weight:700;max-width:640px;margin:6px auto;text-align:left}
+.wsteps{text-align:left;display:inline-block;margin:6px auto 0;padding-left:26px;font-size:19px;color:#33265a;font-weight:normal}
+.wsteps li{margin:2px 0}
+.wpt{margin:4px auto 10px;font-size:18px}

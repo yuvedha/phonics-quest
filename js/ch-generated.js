@@ -31,7 +31,8 @@ RUN[ch] = level=>{
   }
   function ask(){
     if(i >= qs.length) return finishScreen(ch, level, run, run.first/qs.length, 0.8, 0.5);
-    const x = qs[i]; let attempts = 0, done = false, typed = "", wrongOpts = [];
+    const x = qs[i]; let attempts = 0, done = false, typed = "", wrongOpts = [], waitNext = false;
+    const stepsHTML = () => x.steps ? `<ol class="wsteps">${x.steps.map(s=>`<li>${s}</li>`).join("")}</ol>` : "";
     function draw(msg, cls){
       const body = x.type==="num"
         ? `<div class="numans">${typed||"&nbsp;"}</div>
@@ -39,9 +40,10 @@ RUN[ch] = level=>{
         : `<div class="row ${x.opts.some(o=>String(o).length>14)?"longopts":""}">${x.opts.map((o,k)=>`<button class="ghost" style="font-size:${x.opts.some(o=>String(o).length>14)?20:30}px;min-width:90px" data-o="${k}" ${done||wrongOpts.includes(k)?"disabled":""}>${o}</button>`).join("")}</div>`;
       view(`<div class="card"><h2>${CH[ch].icon} Question ${i+1}/${qs.length}</h2>
         <div class="bar"><div style="width:${i/qs.length*100}%"></div></div>
-        ${x.vis||""}<div class="mq">${x.q}</div>
+        ${x.vis||""}<div class="mq ${x.q.length>110?"long":""}">${x.q}</div>
         <button id="say">🔊 Read it to me</button>
-        <div class="msg ${cls||""}">${msg||""}</div>${body}</div>`, ()=>{
+        <div class="msg ${cls||""}">${msg||""}</div>${waitNext?`<div><button class="ok" id="nx">Next ▶</button></div>`:body}</div>`, ()=>{
+          const nx = $("#nx"); if(nx){ nx.onclick = ()=>{ i++; ask(); }; nx.focus(); }
           $("#say").onclick = ()=>speak(x.say);
           $$("[data-n]").forEach(b=>b.onclick=()=>press(b.dataset.n));
           const dl = $("#del"); if(dl) dl.onclick = ()=>{ if(!done){ typed = typed.slice(0,-1); draw(); } };
@@ -53,12 +55,14 @@ RUN[ch] = level=>{
     function press(n){ if(done || typed.length>=7) return; typed += n; draw(); }
     function right(){
       done = true; const pts = attempts===0?8:attempts===1?4:2; if(attempts===0){ run.first++; stat(pre+x.key).ok++; }
-      run.pts += pts; addPoints(pts); sndGood(); draw(`Yes! ${x.why||""} +${pts} ⭐`, "good-t"); later(()=>{ i++; ask(); }, 1600);
+      run.pts += pts; addPoints(pts); sndGood();
+      if(x.steps){ waitNext = true; draw(`Yes! +${pts} ⭐${stepsHTML()}`, "good-t"); return; }
+      draw(`Yes! ${x.why||""} +${pts} ⭐`, "good-t"); later(()=>{ i++; ask(); }, 1600);
     }
     function wrong(giveUp){
       attempts++; sndBad(); if(attempts===1) stat(pre+x.key).miss++;
-      if(giveUp){ done = true; draw(`The answer is ${x.ans}. ${x.why||""}`, "bad-t"); later(()=>{ i++; ask(); }, 3000); }
-      else { typed = ""; draw("Not quite. Have another go!", "bad-t"); }
+      if(giveUp){ done = true; if(x.steps){ waitNext = true; draw(`The answer is ${x.ans}. Here's how:${stepsHTML()}`, "bad-t"); return; } draw(`The answer is ${x.ans}. ${x.why||""}`, "bad-t"); later(()=>{ i++; ask(); }, 3000); }
+      else { typed = ""; draw(x.hint ? `Not quite. 💡 Hint: ${x.hint}` : "Not quite. Have another go!", "bad-t"); }
     }
     function submit(){ if(done || !typed) return; if(+typed === x.ans) right(); else wrong(attempts>=2); }
     function choose(k){ if(done) return; if(String(x.opts[k]) === String(x.ans)) right(); else { wrongOpts.push(+k); wrong(attempts>=Math.min(2,x.opts.length-2)); } }

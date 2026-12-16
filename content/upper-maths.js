@@ -197,3 +197,123 @@ TIME_LEVELS.push(
 );
 TIME_LEVELS[12].learn = [_lpg("am and pm", `<div style="font-size:21px;text-align:left">🌙➡️☀️ <b>am</b> is from midnight to midday (morning).<br><br>☀️➡️🌙 <b>pm</b> is from midday to midnight (afternoon and night).</div>`, "am is from midnight to midday. pm is from midday to midnight.")];
 TIME_LEVELS[15].learn = [_lpg("24-hour time", `<div style="font-size:21px;text-align:left">In 24-hour time the hours go from <b>00</b> to <b>23</b>.<br><br>Morning: 9:15 am = <b>09:15</b><br>After midday, add 12: 3:40 pm = <b>15:40</b><br>Midnight = <b>00:00</b></div>`, "In 24-hour time the hours go from zero to twenty three. After midday, add twelve to the hour. 3 40 pm is 15 40.")];
+
+/* =============================================================
+   STORY PROBLEMS (working mathematically)
+   Longer word problems with fresh numbers each time.
+   Stage 1 (Years 1-2): two short steps.  Stage 2 (Years 3-4): two steps.  Stage 3 (Years 5-6): multi-step.
+   Each problem has a hint (shown after the first wrong answer) and worked steps (shown at the end).
+   ============================================================= */
+const _plain = s => s.replace(/<[^>]+>/g, "");
+const _wp = (q, id, em, ans, hint, steps, extra) => Object.assign(
+  {q:_hid(q, id), say:_plain(q), vis:`<div class="mvis" style="font-size:52px">${em}</div>`, type:"num", ans, hint, steps}, extra||{});
+const _dol = n => "$" + n;                                     // whole dollars
+const _c2d = c => (c % 100 ? _money(c) : "$" + c/100);          // cents to $1.35 or $4
+const _WP_ITEMS = [["stickers","⭐"],["marbles","🔵"],["cards","🃏"],["shells","🐚"],["beads","📿"],["stamps","📮"]];
+
+const _WP1 = [
+  ()=>{ const s = _r(8,18), off = _r(2,s-3), on = _r(1,9), ans = s-off+on;
+    return _wp(`There are <b>${s}</b> children on the bus. At the next stop <b>${off}</b> get off and <b>${on}</b> get on. How many children are on the bus now?`, "bus"+s+off+on, "🚌", ans,
+      "First take away the children who got off. Then add the ones who got on.", [`${s} − ${off} = ${s-off}`, `${s-off} + ${on} = ${ans}`]); },
+  ()=>{ const n = _pick(_NAMES), [it, em] = _pick(_WP_ITEMS), a = _r(9,20), g = _r(2,a-4), f = _r(2,9), ans = a-g+f;
+    return _wp(`${n} has <b>${a}</b> ${it}. ${n} gives <b>${g}</b> to a friend, then finds <b>${f}</b> more. How many ${it} does ${n} have now?`, "gf"+a+g+f, em, ans,
+      "Take away the ones given away first, then add the ones found.", [`${a} − ${g} = ${a-g}`, `${a-g} + ${f} = ${ans}`]); },
+  ()=>{ const [n, m] = _sh(_NAMES).slice(0,2), [it, em] = _pick(_WP_ITEMS), a = _r(6,30), more = _r(3,15), ans = a+more;
+    return _wp(`${n} has <b>${a}</b> ${it}. ${m} has <b>${more} more</b> than ${n}. How many ${it} does ${m} have?`, "more"+a+more, em, ans,
+      "“More than” means add on to the first number.", [`${a} + ${more} = ${ans}`]); },
+  ()=>{ const n = _pick(_NAMES), a = _r(12,30), b = _r(4,a-3), ans = a-b;
+    return _wp(`${n} read <b>${a}</b> pages on Monday and <b>${b}</b> pages on Tuesday. How many more pages did ${n} read on Monday?`, "pg"+a+b, "📖", ans,
+      "To find how many more, take the smaller number away from the bigger one.", [`${a} − ${b} = ${ans}`]); },
+  ()=>{ const t = _pick([2,3,4,5,10]), k = _r(2,6), tot = t*k, n = _pick(_NAMES);
+    return _wp(`${n} shares <b>${tot}</b> strawberries equally between <b>${t}</b> friends. How many strawberries does each friend get?`, "sh"+tot+t, "🍓", k,
+      `Share them out one at a time, or think: what times ${t} makes ${tot}?`, [`${tot} ÷ ${t} = ${k}`]); },
+  ()=>{ const n = _pick(_NAMES), c20 = _r(1,3), c10 = _r(1,3), c5 = _r(0,2), ans = 20*c20+10*c10+5*c5;
+    const parts = [`<b>${c20}</b> twenty-cent coin${c20>1?"s":""}`, `<b>${c10}</b> ten-cent coin${c10>1?"s":""}`].concat(c5 ? [`<b>${c5}</b> five-cent coin${c5>1?"s":""}`] : []);
+    return _wp(`${n} has ${parts.slice(0,-1).join(", ")} and ${parts[parts.length-1]}. How many cents is that altogether?`, "co"+c20+c10+c5, "🪙", ans,
+      "Count the twenty-cent coins first, then count on in tens, then fives.", [`${c20} × 20c = ${20*c20}c`, `${c10} × 10c = ${10*c10}c`].concat(c5?[`${c5} × 5c = ${5*c5}c`]:[]).concat([`Altogether ${ans}c`])); },
+  ()=>{ const g = _r(2,5), e = _pick([2,5,10]), extra = _r(1,6), ans = g*e+extra;
+    return _wp(`A farmer has <b>${g}</b> baskets with <b>${e}</b> eggs in each, and <b>${extra}</b> more eggs on the bench. How many eggs is that altogether?`, "eg"+g+e+extra, "🥚", ans,
+      `Count the baskets by ${e}s first, then add the eggs on the bench.`, [`${g} × ${e} = ${g*e}`, `${g*e} + ${extra} = ${ans}`]); },
+];
+
+const _WP2 = [
+  ()=>{ const n = _pick(_NAMES), k = _r(2,5), p = _r(2,9), note = k*p < 20 ? 20 : 50, ans = note - k*p;
+    return _wp(`${n} buys <b>${k}</b> packets of stickers that cost <b>$${p}</b> each. ${n} pays with a <b>$${note}</b> note. How much change does ${n} get, in dollars?`, "chg"+k+p+note, "🛒", ans,
+      "First work out what all the packets cost. Then take that away from the note.", [`${k} × $${p} = $${k*p}`, `$${note} − $${k*p} = $${ans}`]); },
+  ()=>{ const per = _pick([4,5,6]), kids = _r(18,42), ans = Math.ceil(kids/per), rem = kids % per;
+    return _wp(`<b>${kids}</b> children are going on an excursion. Each car can take <b>${per}</b> children. How many cars are needed so every child can go?`, "car"+kids+per, "🚗", ans,
+      `Divide by ${per}. If some children are left over, they need one more car.`, rem ? [`${kids} ÷ ${per} = ${Math.floor(kids/per)} remainder ${rem}`, `The ${rem} left over need one more car, so ${ans} cars`] : [`${kids} ÷ ${per} = ${ans}, with none left over`]); },
+  ()=>{ const t = _r(3,6), m = _pick([6,8,10,12]), sold = _r(5, t*m-4), ans = t*m-sold;
+    return _wp(`A baker makes <b>${t}</b> trays of muffins with <b>${m}</b> muffins on each tray. By lunchtime <b>${sold}</b> muffins are sold. How many muffins are left?`, "muf"+t+m+sold, "🧁", ans,
+      "First find how many muffins were made altogether.", [`${t} × ${m} = ${t*m}`, `${t*m} − ${sold} = ${ans}`]); },
+  ()=>{ const d = _pick([2,3,4,5]), k = _r(4,8), tot = d*k, ans = tot - k;
+    return _wp(`There are <b>${tot}</b> students in a class. <b>1/${d}</b> of them walk to school. How many students do <b>not</b> walk to school?`, "walk"+tot+d, "🚶", ans,
+      `Find 1/${d} of ${tot} by dividing by ${d}. Then take that away from ${tot}.`, [`1/${d} of ${tot} = ${tot} ÷ ${d} = ${k}`, `${tot} − ${k} = ${ans}`]); },
+  ()=>{ const n = _pick(_NAMES), m = _r(1,3), cut = 5*_r(3,19), ans = m*100 - cut;
+    return _wp(`A ribbon is <b>${m} m</b> long. ${n} cuts off <b>${cut} cm</b>. How many centimetres of ribbon are left?`, "rib"+m+cut, "🎀", ans,
+      "Change metres into centimetres first: 1 m = 100 cm.", [`${m} m = ${m*100} cm`, `${m*100} − ${cut} = ${ans} cm`]); },
+  ()=>{ const n = _pick(_NAMES), w = _r(4,9), s = _r(3,9), goal = w*s;
+    return _wp(`${n} saves <b>$${s}</b> every week. How many weeks will it take ${n} to save <b>$${goal}</b>?`, "save"+s+goal, "🐷", w,
+      `How many lots of $${s} make $${goal}? Divide to find out.`, [`$${goal} ÷ $${s} = ${w} weeks`]); },
+  ()=>{ const fr = ["apples","bananas","oranges"], d = ["Monday","Tuesday","Wednesday"], T = d.map(()=>fr.map(()=>_r(8,45)));
+    const f = _r(0,2), a = _r(0,2); let b; do{ b = _r(0,2); }while(b===a);
+    const total = _pick([true,false]);
+    const tbl = `<table class="ttable wpt"><tr><th></th>${fr.map(x=>`<th>${x}</th>`).join("")}</tr>${d.map((x,i)=>`<tr><th>${x}</th>${T[i].map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</table>`;
+    if(total){ const ans = T[0][f]+T[1][f]+T[2][f];
+      return _wp(`The table shows the fruit sold at the school canteen. How many <b>${fr[f]}</b> were sold altogether over the three days?`, "tt"+T.flat().join("."), "🍎", ans,
+        `Find the ${fr[f]} column and add the three numbers in it.`, [`${T[0][f]} + ${T[1][f]} + ${T[2][f]} = ${ans}`], {vis:tbl}); }
+    const hi = T[a][f] >= T[b][f] ? a : b, lo = hi===a ? b : a, ans = T[hi][f]-T[lo][f];
+    return _wp(`The table shows the fruit sold at the school canteen. How many more <b>${fr[f]}</b> were sold on <b>${d[hi]}</b> than on <b>${d[lo]}</b>?`, "td"+T.flat().join("."), "🍎", ans,
+      `Find the ${fr[f]} for both days, then take the smaller number away from the bigger one.`, [`${d[hi]}: ${T[hi][f]}, ${d[lo]}: ${T[lo][f]}`, `${T[hi][f]} − ${T[lo][f]} = ${ans}`], {vis:tbl}); },
+  ()=>{ const n = _pick(_NAMES), per = _pick([5,10]), days = _r(6,15), pages = per*days;
+    return _wp(`${n}'s book has <b>${pages}</b> pages. ${n} reads <b>${per}</b> pages every night. How many nights will it take to finish the book?`, "bk"+pages+per, "📚", days,
+      `Divide the pages by ${per}.`, [`${pages} ÷ ${per} = ${days} nights`]); },
+];
+
+const _WP3 = [
+  ()=>{ const n = _pick(_NAMES), price = 20*_r(2,10), pct = _pick([10,20,25,50]), sale = price*(100-pct)/100, has = sale - _r(3, Math.max(4, Math.floor(sale/2)));
+    return _wp(`A jacket costs <b>$${price}</b>. It is on sale for <b>${pct}% off</b>. ${n} has <b>$${has}</b>. How much more money does ${n} need to buy the jacket, in dollars?`, "sale"+price+pct+has, "🧥", sale-has,
+      `First find ${pct}% of $${price}, then the sale price, then compare it with $${has}.`, [`${pct}% of $${price} = $${price*pct/100}`, `Sale price: $${price} − $${price*pct/100} = $${sale}`, `$${sale} − $${has} = $${sale-has}`]); },
+  ()=>{ const g = _pick([100,150,200,250,300]), tg = _pick([6,18,24,30,36]), ans = g*tg/12;
+    return _wp(`A recipe uses <b>${g} g</b> of flour to make <b>12</b> muffins. How many grams of flour are needed to make <b>${tg}</b> muffins?`, "rec"+g+tg, "🧁", ans,
+      `Work out the flour for 1 muffin or for 6 muffins first, then build up to ${tg}.`, [`6 muffins need ${g} ÷ 2 = ${g/2} g`, `${tg} muffins is ${tg/6} lots of 6`, `${tg/6} × ${g/2} = ${ans} g`]); },
+  ()=>{ const sp = 10*_r(4,10), h = _pick([1.5,2.5,3,3.5]), ans = sp*h, hw = h%1 ? `${Math.floor(h)} and a half hours` : `${h} hours`;
+    return _wp(`A car travels at <b>${sp} km</b> every hour. How far does it travel in <b>${hw}</b>?`, "spd"+sp+h, "🚗", ans,
+      "Work out the whole hours first, then add half of one hour's distance.", h%1 ? [`${Math.floor(h)} × ${sp} = ${Math.floor(h)*sp} km`, `Half an hour: ${sp} ÷ 2 = ${sp/2} km`, `${Math.floor(h)*sp} + ${sp/2} = ${ans} km`] : [`${h} × ${sp} = ${ans} km`]); },
+  ()=>{ const ad = _r(9,18), ch = _r(4,ad-2), na = _r(1,3), nc = _r(2,4), ans = na*ad+nc*ch;
+    return _wp(`Movie tickets cost <b>$${ad}</b> for an adult and <b>$${ch}</b> for a child. How much does it cost for <b>${na}</b> adult${na>1?"s":""} and <b>${nc}</b> children, in dollars?`, "tix"+ad+ch+na+nc, "🎬", ans,
+      "Work out the adult tickets and the child tickets separately, then add them.", [`${na} × $${ad} = $${na*ad}`, `${nc} × $${ch} = $${nc*ch}`, `$${na*ad} + $${nc*ch} = $${ans}`]); },
+  ()=>{ const fr = _pick([[2,3,1,2],[3,4,1,3],[3,5,1,2],[1,2,1,4],[2,5,1,2],[3,4,2,3]]), [a,b,c,d] = fr, u = b*d, k = _r(Math.ceil(20/u), Math.floor(120/u)), tot = u*k, s1 = tot*a/b, ans = s1*c/d;
+    return _wp(`There are <b>${tot}</b> students in Years 5 and 6. <b>${a}/${b}</b> of them play a sport after school. Of the students who play a sport, <b>${c}/${d}</b> play netball. How many students play netball?`, "frc"+fr.join("")+tot, "🏐", ans,
+      `First find ${a}/${b} of ${tot}. Then find ${c}/${d} of that answer.`, [`${a}/${b} of ${tot} = ${tot} ÷ ${b}${a>1?` × ${a}`:""} = ${s1}`, `${c}/${d} of ${s1} = ${s1} ÷ ${d}${c>1?` × ${c}`:""} = ${ans}`]); },
+  ()=>{ const box = _pick([6,10,12]), eggs = _r(60,250), full = Math.floor(eggs/box), rem = eggs % box || 1, e2 = full*box + rem, full2 = Math.floor(e2/box);
+    return _wp(`A farmer packs <b>${e2}</b> eggs into cartons that hold <b>${box}</b> eggs each. How many eggs are left over after filling as many cartons as possible?`, "egg"+e2+box, "🥚", e2 % box,
+      `Divide ${e2} by ${box}. The remainder is the eggs left over.`, [`${e2} ÷ ${box} = ${full2} remainder ${e2 % box}`, `${full2} full cartons and ${e2 % box} eggs left over`]); },
+  ()=>{ const n = _pick(_NAMES), each = 5*_r(15,59), k = _r(2,5), note = k*each < 1000 ? 1000 : 2000, ch = note - k*each;
+    return _wp(`Pencils cost <b>${_c2d(each)}</b> each. ${n} buys <b>${k}</b> pencils and pays with a <b>$${note/100}</b> note. How much change does ${n} get?`, "pen"+each+k, "✏️", _c2d(ch),
+      "Multiply to find the total cost, then subtract it from the note.", [`${k} × ${_c2d(each)} = ${_c2d(k*each)}`, `$${note/100} − ${_c2d(k*each)} = ${_c2d(ch)}`],
+      {type:"mc", opts:_opts(_c2d(ch), [_c2d(ch+100), _c2d(Math.max(5,ch-50)), _c2d(ch+10)])}); },
+  ()=>{ let s, l, ps, pl; do{ s = _pick([2,3,4,5]); l = _pick([6,8,10,12]); ps = _r(2,9); pl = _r(5,20); }while(ps*l === pl*s);
+    const cheap = ps*l < pl*s ? `the pack of ${s}` : `the pack of ${l}`, us = (ps/s), ul = (pl/l);
+    const f = v => "$" + (Math.round(v*100)/100).toFixed(2);
+    return _wp(`A pack of <b>${s}</b> pens costs <b>$${ps}</b>. A pack of <b>${l}</b> pens costs <b>$${pl}</b>. Which pack is the better buy?`, "buy"+s+l+ps+pl, "🖊️", cheap,
+      "Work out the price of one pen in each pack, then compare.", [`Pack of ${s}: $${ps} ÷ ${s} = ${f(us)} a pen`, `Pack of ${l}: $${pl} ÷ ${l} = ${f(ul)} a pen`, `${cheap[0].toUpperCase()+cheap.slice(1)} is cheaper for each pen`],
+      {type:"mc", opts:_sh([`the pack of ${s}`, `the pack of ${l}`])}); },
+];
+
+Object.assign(MATH_GEN, {
+  wp: stage => { const q = _pick(stage===1 ? _WP1 : stage===2 ? _WP2 : _WP3)(); q.key = "wp"+stage; q.why = q.steps.join(". ")+"."; return q; }
+});
+Object.assign(MATH_LABEL_EXTRA, {wp1:"Story problems", wp2:"Two-step story problems", wp3:"Multi-step story problems"});
+
+MATH_LEVELS.push(
+  {name:"Story problems", gens:[["wp",1]]},
+  {name:"Two-step problems", gens:[["wp",2]]},
+  {name:"Problem solving: Stage 2 challenge", gens:[["wp",2],["wp",2],["change"],["mult","21"]]},
+  {name:"Multi-step problems", gens:[["wp",3]]},
+  {name:"Problem solving: Stage 3 challenge", gens:[["wp",3],["wp",3],["percent"],["divide",true]]}
+);
+// story problems also appear in the existing mixed levels
+MATH_LEVELS.find(l=>l.name==="Word problems").gens.push(["wp",1]);
+MATH_LEVELS.find(l=>l.name==="Stage 2 maths mix").gens.push(["wp",2]);
+MATH_LEVELS.find(l=>l.name==="Stage 3 maths mix").gens.push(["wp",3]);

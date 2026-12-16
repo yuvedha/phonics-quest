@@ -41,6 +41,7 @@ function chapterSummaries(p){
 function skillTip(k){
   if(/^[wxpd]:/.test(k)) return "Look, say, cover, write, check: write it three times on paper, then spell it out loud.";
   if(/^n:/.test(k)) return "Say the table out loud together (in the car is great), then replay the Times Tables level.";
+  if(/^m:wp/.test(k)) return "Read the problem together, then ask: what do we know, and what do we need to find? Draw a quick picture before working it out.";
   if(/^m:/.test(k)) return "Use real things at home, like coins, Lego or slices of toast, then replay the maths level.";
   if(/^e:/.test(k)) return "Read the tip page again, then spot examples together in a favourite book.";
   if(/^t:/.test(k)) return "Read clocks and timetables together during the day: “What time will we get there?”";
