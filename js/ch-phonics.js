@@ -97,7 +97,7 @@ RUN.c1 = level=>{
     }
     function press(c){
       if(done) return;
-      if(c === w[idxs[cur]]){
+      if(c === w[idxs[cur]].toLowerCase()){   // words like Monday keep their capital letter
         cur++; wrongHere = 0; sndGood();
         if(cur >= nb){ finishWord(); } else draw(`Good! ${nb-cur} to go.`, "good-t");
       } else {

@@ -16,8 +16,8 @@ const WORD_LEVELS = [
   {name:"Year 1: two missing", blanks:2, words:["they","what","where","there","would","could","because","friend","school","people","little","again"]},
   {name:"Year 2: first words", blanks:2, words:["always","another","before","first","great","many","other","should","these","those","water","which"]},
   {name:"Year 2: more words", blanks:2, words:["world","very","across","together","found","around","children","house","only","right","through","brother"]},
-  {name:"Year 2: tricky words", blanks:2, words:["thought","enough","mother","whole","laugh","though","because","friend","people","always","another","together"]},
-  {name:"Challenge: three missing", blanks:3, words:["beautiful","believe","favourite","different","tomorrow","library","everyone","someone","together","children","through","thought"]}
+  {name:"Year 2: tricky words", blanks:2, words:["thought","enough","mother","whole","laugh","though","door","floor","poor","clothes","parents","wild"]},
+  {name:"Challenge: three missing", blanks:3, words:["beautiful","believe","favourite","different","tomorrow","library","everyone","someone","February","beginning","finally","suddenly"]}
 ];
 
 /* =============================================================
@@ -49,7 +49,7 @@ const LESSONS = [
     {say:"long o (oh)", key:"snow", keyPic:"❄️", words:[["snow","❄️"],["grow","🌱"],["yellow","💛"],["window","🪟"],["show",""],["blow",""]]},
     {say:"ow (as in cow)", key:"cow", keyPic:"🐄", words:[["cow","🐄"],["down",""],["brown","🟤"],["owl","🦉"],["clown","🤡"],["crown","👑"]]}]},
   {dg:"th", intro:"The letters th can be soft or buzzy.", sounds:[
-    {say:"soft th (no buzz)", key:"thumb", keyPic:"👍", words:[["thumb","👍"],["bath","🛁"],["three","3️⃣"],["thin",""],["think","🤔"],["moth","🦋"]]},
+    {say:"soft th (no buzz)", key:"thumb", keyPic:"👍", words:[["thumb","👍"],["bath","🛁"],["three","3️⃣"],["thin",""],["think","🤔"],["moth",""]]},
     {say:"buzzy th (voice on)", key:"this", keyPic:"👉", words:[["this","👉"],["that",""],["then",""],["the",""],["mother","👩‍👧"],["brother","👦"]]}]},
   {dg:"ou", intro:"The letters ou can make three sounds.", sounds:[
     {say:"ow (as in house)", key:"house", keyPic:"🏠", words:[["house","🏠"],["mouse","🐭"],["cloud","☁️"],["round","⚪"],["found",""],["out",""]]},
@@ -89,7 +89,7 @@ const PICTURE_LEVELS = [
    ============================================================= */
 const DETECTIVE = [
   {name:"sh ch th wh ck ng ph", items:[["sh","ship","🚢"],["sh","fish","🐟"],["sh","shell","🐚"],["ch","chip","🍟"],["ch","chick","🐥"],["ch","cheese","🧀"],["th","thumb","👍"],["th","bath","🛁"],["wh","whale","🐳"],["wh","wheel","🛞"],["ck","duck","🦆"],["ck","sock","🧦"],["ck","clock","🕐"],["ng","ring","💍"],["ph","phone","📱"]]},
-  {name:"ai ee ea oa oo ay ow ou oi oy", items:[["ai","rain","🌧️"],["ai","snail","🐌"],["ee","tree","🌳"],["ee","sheep","🐑"],["ea","leaf","🍃"],["ea","beach","🏖️"],["oa","boat","⛵"],["oa","goat","🐐"],["oo","moon","🌙"],["oo","spoon","🥄"],["ay","tray","🍽️"],["ow","cow","🐄"],["ow","snow","❄️"],["ou","house","🏠"],["ou","mouse","🐭"],["oi","coin","🪙"],["oy","toy","🧸"]]},
+  {name:"ai ee ea oa oo ay ow ou oi oy", items:[["ai","rain","🌧️"],["ai","snail","🐌"],["ee","tree","🌳"],["ee","sheep","🐑"],["ea","leaf","🍃"],["ea","beach","🏖️"],["oa","boat","⛵"],["oa","goat","🐐"],["oo","moon","🌙"],["oo","spoon","🥄"],["ay","crayon","🖍️"],["ow","cow","🐄"],["ow","snow","❄️"],["ou","house","🏠"],["ou","mouse","🐭"],["oi","coin","🪙"],["oy","toy","🧸"]]},
   {name:"ar or er ir ur ie igh ue tch dge", items:[["ar","car","🚗"],["ar","star","⭐"],["or","fork","🍴"],["or","horse","🐴"],["er","fern","🌿"],["er","flower","🌸"],["ir","bird","🐦"],["ur","turtle","🐢"],["ie","pie","🥧"],["igh","light","💡"],["ue","blue","🔵"],["tch","witch","🧙"],["dge","bridge","🌉"]]}
 ];
 
@@ -100,9 +100,9 @@ const DETECTIVE = [
 /* ---- Chapter 1: Missing Letters, levels 9 to 13 ---- */
 WORD_LEVELS.push(
   {name:"Year 2: more tricky words", blanks:2, words:["also","been","both","change","done","gone","half","hour","move","most","any","many"]},
-  {name:"Days and time words", blanks:2, words:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday","today","tomorrow","yesterday","weekend","morning"].map(w=>w.toLowerCase())},
-  {name:"Year 3: tricky words", blanks:3, words:["answer","busy","caught","eight","early","earth","heart","island","money","often","pretty","special"]},
-  {name:"Challenge: longer words", blanks:3, words:["important","remember","something","everything","sometimes","different","favourite","understand","interesting","surprise","strange","through"]},
+  {name:"Days and time words", blanks:2, words:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday","today","tomorrow","yesterday","weekend","morning"]},
+  {name:"Challenge: tricky words", blanks:3, words:["answer","busy","caught","eight","early","earth","heart","island","money","often","pretty","special"]},
+  {name:"Challenge: longer words", blanks:3, words:["important","remember","something","everything","sometimes","dinosaur","holiday","understand","interesting","surprise","strange","through"]},
   {name:"Aussie spelling", blanks:3, words:["colour","favourite","neighbour","centre","metre","litre","theatre","honour","behaviour","harbour","grey","mum"]}
 );
 
@@ -112,7 +112,7 @@ LESSONS.push(
     {say:"s (as in sun)", key:"sun", keyPic:"☀️", words:[["sun","☀️"],["sock","🧦"],["snake","🐍"],["bus","🚌"],["star","⭐"],["sit",""]]},
     {say:"z (as in is)", key:"is", keyPic:"👉", words:[["is",""],["his",""],["has",""],["rose","🌹"],["nose","👃"],["easy",""]]}]},
   {dg:"c", intro:"The letter c can be hard like 'k' or soft like 's'.", sounds:[
-    {say:"hard c, says k (as in cat)", key:"cat", keyPic:"🐱", words:[["cat","🐱"],["cup","☕"],["cake","🎂"],["cow","🐄"],["coat","🧥"],["candy","🍬"]]},
+    {say:"hard c, says k (as in cat)", key:"cat", keyPic:"🐱", words:[["cat","🐱"],["cup","☕"],["cake","🎂"],["cow","🐄"],["coat","🧥"],["camel","🐫"]]},
     {say:"soft c, says s (as in city)", key:"city", keyPic:"🏙️", words:[["city","🏙️"],["cent","🪙"],["pencil","✏️"],["face","🙂"],["ice","🧊"],["dance","💃"]]}]},
   {dg:"g", intro:"The letter g can be hard like in 'go' or soft like 'j'.", sounds:[
     {say:"hard g (as in goat)", key:"goat", keyPic:"🐐", words:[["goat","🐐"],["game","🎮"],["gift","🎁"],["green","🟢"],["gate",""],["garden","🌻"]]},
@@ -127,7 +127,7 @@ LESSONS.push(
     {say:"id (as in wanted)", key:"wanted", keyPic:"🙏", words:[["wanted","🙏"],["painted","🎨"],["planted","🌱"],["lifted","🏋️"],["melted","🫠"],["visited",""]]}]},
   {dg:"ar", intro:"The letters ar usually say 'ah', but after w they say 'or'.", sounds:[
     {say:"ah (as in car)", key:"car", keyPic:"🚗", words:[["car","🚗"],["star","⭐"],["farm","🚜"],["jar","🫙"],["park","🌳"],["shark","🦈"]]},
-    {say:"or (as in war)", key:"war", keyPic:"⚔️", words:[["war",""],["warm","🔥"],["swarm","🐝"],["dwarf",""]]}]},
+    {say:"or (as in warm)", key:"warm", keyPic:"🔥", words:[["warm","🔥"],["swarm","🐝"],["reward","🏆"],["dwarf",""]]}]},
   {dg:"ear", intro:"The letters ear make three different sounds!", sounds:[
     {say:"eer (as in hear)", key:"hear", keyPic:"👂", words:[["ear","👂"],["hear",""],["near",""],["year","📅"],["dear",""]]},
     {say:"air (as in bear)", key:"bear", keyPic:"🐻", words:[["bear","🐻"],["pear","🍐"],["wear","👕"],["swear",""]]},
@@ -136,7 +136,7 @@ LESSONS.push(
 
 /* ---- Chapter 4: Picture Quest, levels 6 to 10 ---- */
 PICTURE_LEVELS.push(
-  {name:"Vowel team words", items:[["train","🚂"],["plane","✈️"],["queen","👸"],["cloud","☁️"],["clown","🤡"],["goat","🐐"],["snow","❄️"],["mouse","🐭"],["bee","🐝"],["pie","🥧"],["boot","🥾"],["tray","🍽️"]]},
+  {name:"Vowel team words", items:[["train","🚂"],["plane","✈️"],["queen","👸"],["cloud","☁️"],["clown","🤡"],["goat","🐐"],["snow","❄️"],["mouse","🐭"],["bee","🐝"],["pie","🥧"],["boot","🥾"],["crayon","🖍️"]]},
   {name:"Fruit and veg", items:[["orange","🍊"],["banana","🍌"],["apple","🍎"],["grapes","🍇"],["cherry","🍒"],["lemon","🍋"],["carrot","🥕"],["tomato","🍅"],["potato","🥔"],["corn","🌽"],["peach","🍑"],["melon","🍈"]]},
   {name:"Animals", items:[["tiger","🐯"],["zebra","🦓"],["lion","🦁"],["horse","🐴"],["camel","🐫"],["parrot","🦜"],["dolphin","🐬"],["shark","🦈"],["snake","🐍"],["koala","🐨"],["owl","🦉"],["penguin","🐧"]]},
   {name:"Things around us", items:[["window","🪟"],["castle","🏰"],["rocket","🚀"],["guitar","🎸"],["camera","📷"],["bicycle","🚲"],["tractor","🚜"],["balloon","🎈"],["candle","🕯️"],["magnet","🧲"],["bucket","🪣"],["ladder","🪜"]]},
@@ -156,11 +156,11 @@ DETECTIVE.push(
 
 /* ---- Chapter 1: Missing Letters, levels 14 to 18 (3 blanks) ---- */
 WORD_LEVELS.push(
-  {name:"Question and place words", blanks:3, words:["because","every","people","water","would","could","should","where","there","their","these","those"]},
+  {name:"Question and place words", blanks:3, words:["why","whose","inside","outside","behind","between","beside","above","below","near","far","nowhere"]},
   {name:"Family and friends", blanks:3, words:["friend","brother","sister","mother","father","family","baby","uncle","cousin","neighbour","teacher","children"]},
-  {name:"Year 2: busy words", blanks:3, words:["again","before","after","other","another","never","always","around","while","which","only","under"]},
+  {name:"Year 2: busy words", blanks:3, words:["never","while","under","until","upon","once","began","even","such","ever","since","almost"]},
   {name:"School and learning", blanks:3, words:["school","library","lesson","reading","writing","spelling","question","number","picture","playground","homework","beautiful"]},
-  {name:"Big challenge words", blanks:3, words:["thought","enough","laugh","daughter","though","straight","weight","knowledge","exercise","separate","believe","guess"]}
+  {name:"Big challenge words", blanks:3, words:["thought","enough","laugh","daughter","though","straight","weight","minute","sugar","climb","believe","guess"]}
 );
 
 /* ---- Chapter 2: Say the Sounds, groups 8 to 12 (digraphs and patterns) ---- */
@@ -172,12 +172,12 @@ SOUND_GROUPS[12] = [["kn","knee","🦵"],["wr","wrap","🎁"],["mb","lamb","🐑
 
 /* ---- Chapter 4: Picture Quest, levels 11 to 17 ---- */
 PICTURE_LEVELS.push(
-  {name:"Yummy food", items:[["pizza","🍕"],["burger","🍔"],["sandwich","🥪"],["pancake","🥞"],["cookie","🍪"],["cupcake","🧁"],["popcorn","🍿"],["cheese","🧀"],["honey","🍯"],["noodles","🍜"],["icecream","🍦"],["donut","🍩"]]},
-  {name:"Weather and sky", items:[["rainbow","🌈"],["lightning","⚡"],["thunder","⛈️"],["tornado","🌪️"],["snowman","⛄"],["umbrella","☂️"],["sunshine","🌞"],["comet","☄️"],["planet","🪐"],["volcano","🌋"],["wave","🌊"],["feather","🪶"]]},
-  {name:"At home", items:[["kitchen","🍳"],["bedroom","🛏️"],["sofa","🛋️"],["mirror","🪞"],["toilet","🚽"],["shower","🚿"],["lamp","💡"],["key","🔑"],["clock","🕐"],["scissors","✂️"],["broom","🧹"],["soap","🧼"]]},
-  {name:"Clothes", items:[["shirt","👕"],["jeans","👖"],["dress","👗"],["jacket","🧥"],["scarf","🧣"],["gloves","🧤"],["socks","🧦"],["boots","🥾"],["sandal","👡"],["crown","👑"],["glasses","👓"],["backpack","🎒"]]},
+  {name:"Yummy food", items:[["pizza","🍕"],["burger","🍔"],["sandwich","🥪"],["pancake","🥞"],["cookie","🍪"],["cupcake","🧁"],["popcorn","🍿"],["cheese","🧀"],["honey","🍯"],["noodles","🍜"],["waffle","🧇"],["doughnut","🍩"]]},
+  {name:"Weather and sky", items:[["rainbow","🌈"],["lightning","⚡"],["thunder","⛈️"],["tornado","🌪️"],["snowman","⛄"],["umbrella","☂️"],["sunshine","🌞"],["comet","☄️"],["planet","🪐"],["cloud","☁️"],["wind","🌬️"],["fog","🌫️"]]},
+  {name:"At home", items:[["kitchen","🍳"],["bedroom","🛏️"],["sofa","🛋️"],["mirror","🪞"],["toilet","🚽"],["shower","🚿"],["bath","🛁"],["key","🔑"],["clock","🕐"],["scissors","✂️"],["broom","🧹"],["soap","🧼"]]},
+  {name:"Clothes", items:[["shirt","👕"],["jeans","👖"],["dress","👗"],["jacket","🧥"],["scarf","🧣"],["gloves","🧤"],["socks","🧦"],["boots","🥾"],["sandal","👡"],["shorts","🩳"],["glasses","👓"],["backpack","🎒"]]},
   {name:"Out and about", items:[["bridge","🌉"],["airport","🛫"],["hospital","🏥"],["school","🏫"],["station","🚉"],["bakery","🥖"],["farm","🚜"],["beach","🏖️"],["mountain","⛰️"],["forest","🌲"],["desert","🏜️"],["fountain","⛲"]]},
-  {name:"Sea and bugs", items:[["octopus","🐙"],["crab","🦀"],["turtle","🐢"],["jellyfish","🪼"],["whale","🐋"],["butterfly","🦋"],["ladybird","🐞"],["spider","🕷️"],["caterpillar","🐛"],["snail","🐌"],["scorpion","🦂"],["starfish","⭐"]]},
+  {name:"Sea and bugs", items:[["octopus","🐙"],["crab","🦀"],["turtle","🐢"],["jellyfish","🪼"],["whale","🐋"],["butterfly","🦋"],["ladybird","🐞"],["spider","🕷️"],["caterpillar","🐛"],["snail","🐌"],["scorpion","🦂"],["seal","🦭"]]},
   {name:"Super tricky", items:[["rhinoceros","🦏"],["elephant","🐘"],["crocodile","🐊"],["skeleton","💀"],["telescope","🔭"],["microphone","🎤"],["calendar","📅"],["scooter","🛴"],["helicopter","🚁"],["ambulance","🚑"],["triangle","🔺"],["diamond","💎"]]}
 );
 
@@ -191,18 +191,18 @@ WORD_LEVELS.push(
   {name:"Soft c: ce ci cy", blanks:2, rule:"The letter c says 's' when e, i or y comes after it.", words:["city","face","race","nice","ice","mice","circle","pencil","dance","fancy","place","cycle"]},
   {name:"Soft g: ge gi gy", blanks:2, rule:"The letter g can say 'j' when e, i or y comes after it.", words:["giant","giraffe","gem","page","cage","gym","change","orange","huge","stage","ginger","magic"]},
   {name:"le endings: tle ble ple dle gle", blanks:3, rule:"Many words end in -le, and the sound before it often has a double letter or a consonant.", words:["little","table","apple","bottle","candle","puzzle","bubble","turtle","middle","giggle","castle","circle"]},
-  {name:"tion and sion endings", blanks:3, rule:"The ending -tion says 'shun'. So does -sion in some words.", words:["station","action","mention","nation","vacation","question","addition","fiction","television","decision","invention","position"]}
+  {name:"tion and sion endings", blanks:3, rule:"The ending -tion says 'shun' (station). The ending -sion can say 'shun' (mission) or 'zhun' (television).", words:["station","action","mention","nation","fraction","mission","addition","fiction","television","decision","invention","position"]}
 );
 
 /* ---- Chapter 2: soft c and g, le endings (group 13) ---- */
-SOUND_GROUPS[13] = [["ce","ice","🧊"],["ci","city","🏙️"],["cy","fancy","🎩"],["gi","giant","🧌"],["ge","giraffe","🦒"],["gy","gym","🏋️"],["ble","table","🍽️"],["dle","candle","🕯️"]];
+SOUND_GROUPS[13] = [["ce","ice","🧊"],["ci","city","🏙️"],["cy","fancy","🎩"],["gi","giant","🧌"],["ge","page","📄"],["gy","gym","🏋️"],["ble","table","🍽️"],["dle","candle","🕯️"]];
 
 /* ---- Chapter 4: Picture Quest rule levels 18 to 21 ---- */
 PICTURE_LEVELS.push(
   {name:"FLOSS words", rule:"FLOSS: we double f, l, s, z after one short vowel (bell, grass).", items:[["bell","🔔"],["doll","🪆"],["hill","⛰️"],["wall","🧱"],["grass","🌱"],["dress","👗"],["glass","🥛"],["cliff","🧗"],["puff","💨"],["buzz","🐝"],["kiss","💋"],["moss","🌿"]]},
   {name:"tch and dge words", rule:"After a short vowel we write tch and dge.", items:[["witch","🧙"],["match","🔥"],["patch","🧵"],["pitch","⚾"],["ditch","🕳️"],["bridge","🌉"],["badge","🏅"],["fudge","🍫"],["hedge","🌳"],["judge","👩‍⚖️"],["sketch","✏️"],["kitchen","🍳"]]},
   {name:"Soft c and soft g words", rule:"Soft c says 's' and soft g says 'j' before e, i or y.", items:[["city","🏙️"],["ice","🧊"],["mice","🐭"],["pencil","✏️"],["circle","⭕"],["bicycle","🚲"],["giraffe","🦒"],["giant","🧌"],["gem","💎"],["cage","🐦"],["gym","🏋️"],["orange","🍊"]]},
-  {name:"le ending words", rule:"These words end in -le.", items:[["apple","🍎"],["table","🍽️"],["candle","🕯️"],["bottle","🍼"],["turtle","🐢"],["puzzle","🧩"],["bubble","🫧"],["castle","🏰"],["eagle","🦅"],["needle","🪡"],["whistle","🪈"],["bugle","📯"]]}
+  {name:"le ending words", rule:"These words end in -le.", items:[["apple","🍎"],["table","🍽️"],["candle","🕯️"],["bottle","🍼"],["turtle","🐢"],["puzzle","🧩"],["bubble","🫧"],["castle","🏰"],["eagle","🦅"],["needle","🪡"],["beetle","🪲"],["bugle","📯"]]}
 );
 
 /* ---- Chapter 5: Digraph Detective rule levels 6 to 10 ---- */
@@ -211,5 +211,5 @@ DETECTIVE.push(
   {name:"tch ch dge ge", rule:"After a short vowel use tch or dge. After a long vowel or consonant use ch or ge.", items:[["tch","match","🔥"],["tch","witch","🧙"],["tch","patch","🧵"],["ch","lunch","🍱"],["ch","bench","🪑"],["ch","peach","🍑"],["dge","bridge","🌉"],["dge","badge","🏅"],["dge","fudge","🍫"],["ge","cage","🐦"],["ge","page","📄"],["ge","stage","🎭"]]},
   {name:"Soft c and soft g: ce ci cy ge gi gy", rule:"c says 's' and g says 'j' before e, i or y.", items:[["ce","face","🙂"],["ce","ice","🧊"],["ce","mice","🐭"],["ci","city","🏙️"],["ci","pencil","✏️"],["ci","circle","⭕"],["cy","fancy","🎩"],["cy","bicycle","🚲"],["ge","cage","🐦"],["ge","orange","🍊"],["gi","giant","🧌"],["gi","giraffe","🦒"],["gy","gym","🏋️"],["gy","energy","⚡"]]},
   {name:"le endings: tle ble ple dle gle zle", rule:"Words that end in -le: listen for the sound before it.", items:[["tle","turtle","🐢"],["tle","bottle","🍼"],["tle","castle","🏰"],["ble","table","🍽️"],["ble","bubble","🫧"],["ple","apple","🍎"],["ple","people",""],["dle","candle","🕯️"],["dle","needle","🪡"],["gle","giggle","🤭"],["gle","eagle","🦅"],["zle","puzzle","🧩"]]},
-  {name:"tion sion ture ous", rule:"-tion says 'shun', -ture says 'cher'.", items:[["tion","station","🚉"],["tion","action","🎬"],["tion","vacation","🏖️"],["tion","question","❓"],["sion","television","📺"],["sion","vision","👁️"],["ture","picture","🖼️"],["ture","nature","🌿"],["ture","adventure","🗺️"],["ous","famous","🌟"],["ous","nervous","😬"],["ous","dangerous","⚠️"]]}
+  {name:"tion sion ture ous", rule:"-tion says 'shun', -sion says 'shun' or 'zhun', -ture says 'cher'.", items:[["tion","station","🚉"],["tion","action","🎬"],["tion","lotion","🧴"],["tion","potion","🧪"],["sion","television","📺"],["sion","vision","👁️"],["ture","picture","🖼️"],["ture","nature","🌿"],["ture","adventure","🗺️"],["ous","famous","🌟"],["ous","nervous","😬"],["ous","dangerous","⚠️"]]}
 );

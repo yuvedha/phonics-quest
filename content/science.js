@@ -10,7 +10,7 @@ const SCI = {
   ["Which living thing can grow and make seeds?","a plant",["a chair","a spoon"],"🌱"],["Which one needs food and water to live?","a puppy",["a doll","a bicycle"],"🐶"],
   ["Which one is a non-living thing?","a toy train",["a goldfish","a gum tree"],"🚂"],["Which of these can move and breathe?","a cat",["a table","a cloud"],"🐱"],
   ["Which of these can grow bigger by itself?","a baby",["a toy","a ball"],"👶"],["Is a mushroom a living thing?","yes",["no","only on Mondays"],"🍄"],
-  ["Which one is a living thing?","a butterfly",["a kite","a lamp"],"🦋"],["Which one is non-living?","the Sun's light",["a worm","a seed that can sprout"],"☀️"]],
+  ["Which one is a living thing?","a butterfly",["a kite","a lamp"],"🦋"],["Which one is non-living?","a plastic bottle",["a worm","a seed that can sprout"],"🧴"]],
  babies: [
   ["What is a baby kangaroo called?","a joey",["a calf","a cub"],"🦘"],["What is a baby dog called?","a puppy",["a kitten","a lamb"],"🐶"],["What is a baby cat called?","a kitten",["a puppy","a chick"],"🐱"],
   ["What is a baby sheep called?","a lamb",["a calf","a foal"],"🐑"],["What is a baby cow called?","a calf",["a lamb","a joey"],"🐄"],["What is a baby horse called?","a foal",["a calf","a kid"],"🐴"],
@@ -89,7 +89,7 @@ const SCI_GEN = {
     return {q:_uq(`Life cycle of a <b>${SCI_LIFE_NAME[kind]}</b>. What is the missing step?`,kind+i), say:`Life cycle of a ${SCI_LIFE_NAME[kind]}. What is the missing step?`, vis:`<div class="mvis" style="font-size:22px">${chips}</div>`, type:"mc", ans, opts:_opts(ans,wr), why:`The steps are: ${seq.join(", then ")}.`, key:"lifecycle"}; },
   magnet: ()=>{ const yes=[["a paper clip","📎"],["an iron nail","🔩"],["a steel key","🔑"],["a steel can","🥫"]], no=[["a wooden spoon","🥄"],["a plastic cup","🥤"],["a rubber band","🪀"],["a glass marble","🔮"],["a sheet of paper","📄"],["a feather","🪶"]];
     const isYes=Math.random()<0.5, it=isYes?_draw("magY",yes.slice()):_draw("magN",no.slice());
-    return {q:_uq(`Will a magnet stick to <b>${it[0]}</b>?`,it[0]), say:`Will a magnet stick to ${it[0]}?`, vis:`<div class="mvis" style="font-size:72px">${it[1]} 🧲</div>`, type:"mc", ans:isYes?"yes":"no", opts:["yes","no"].concat(["not sure"]), why:isYes?`Yes! ${it[0]} is made of iron or steel.`:`No. ${it[0]} is not made of iron or steel.`, key:"magnets"}; },
+    return {q:_uq(`Will a magnet stick to <b>${it[0]}</b>?`,it[0]), say:`Will a magnet stick to ${it[0]}?`, vis:`<div class="mvis" style="font-size:72px">${it[1]} 🧲</div>`, type:"mc", ans:isYes?"yes":"no", opts:["yes","no"], why:isYes?`Yes! ${it[0]} is made of iron or steel.`:`No. ${it[0]} is not made of iron or steel.`, key:"magnets"}; },
   sdata: ()=>{ const e=_sh(_EM).slice(0,3), c=[0,0,0]; const used=_sh([1,2,3,4,5,6,7,8]).slice(0,3); used.forEach((v,i)=>c[i]=v);
     const rows=e.map((x,i)=>`<div style="font-size:28px;margin:2px 0">${x} ${x.repeat(0)}${Array(c[i]).fill(x).join("")}</div>`).join("");
     const kind=_pick(["most","fewest","count","more"]); let q,ans,opts,type="mc",why;

@@ -96,7 +96,7 @@ const COUNTRIES = [
  ["ng","Nigeria","🇳🇬","Abuja",7.5,9.1,"af",[["Which African country has the most people?","Nigeria",["Egypt","Kenya"]],["Nigeria is in which continent?","Africa",["Asia","Europe"]]]],
  ["ma","Morocco","🇲🇦","Rabat",-6.8,34,"af",[["Which desert is next to Morocco?","the Sahara",["the Gobi","the Simpson"]],["Which mountains are in Morocco?","the Atlas Mountains",["the Andes","the Alps"]]]],
  ["mg","Madagascar","🇲🇬","Antananarivo",47.5,-18.9,"af",[["Which animal with a stripy tail lives wild only in Madagascar?","a lemur",["a koala","a kangaroo"]],["Madagascar is a big…","island",["desert","mountain"]]]],
- ["cn","China","🇨🇳","Beijing",116.4,39.9,"as",[["Which very long wall is in China?","the Great Wall",["the Berlin Wall","the Garden Wall"]],["Which black and white bear lives in China?","the giant panda",["the polar bear","the koala"]],["Which animal is a dragon-dance friend at Lunar New Year?","the dragon",["the shark","the dinosaur"]]]],
+ ["cn","China","🇨🇳","Beijing",116.4,39.9,"as",[["Which very long wall is in China?","the Great Wall",["the Berlin Wall","the Garden Wall"]],["Which black and white bear lives in China?","the giant panda",["the polar bear","the koala"]],["Which festival with lanterns and dragon dances is big in China?","Lunar New Year",["Halloween","Easter"]]]],
  ["in","India","🇮🇳","New Delhi",77.2,28.6,"as",[["Which beautiful white building is in India?","the Taj Mahal",["the Opera House","the Parthenon"]],["Which festival is called the festival of lights?","Diwali",["Halloween","Easter"]]]],
  ["jp","Japan","🇯🇵","Tokyo",139.7,35.7,"as",[["Which famous mountain is a volcano in Japan?","Mount Fuji",["Uluru","Mount Everest"]],["Which food is rice with fish on top?","sushi",["tacos","pizza"]],["What are Japan's very fast trains called?","bullet trains",["tractors","tram carts"]]]],
  ["id","Indonesia","🇮🇩","Jakarta",106.8,-6.2,"as",[["Indonesia is made of thousands of…","islands",["deserts","glaciers"]],["Which giant lizard lives in Indonesia?","the Komodo dragon",["the frilled lizard","the gecko"]]]],
@@ -199,7 +199,8 @@ GEO_LEVELS[0].learn = _learnContinents("colour");
 GEO_LEVELS[1].learn = _learnContinents("alone");
 GEO_LEVELS[2].learn = _learnContinents("world");
 GEO_LEVELS[3].learn = _learnContinents("colour");
-GEO_LEVELS[4].learn = _learnOceans();
+GEO_LEVELS[4].learn = _factPages(CONT_FACTS.map(f=>[f[0],f[1],null,"🌍"]), 6, "Continent clues");
+GEO_LEVELS[5].learn = _learnOceans();
 COUNTRY_LEVELS.forEach((L,i)=>{
   if(i<_CONT_ORDER.length) L.learn = _inCont(_CONT_ORDER[i]).map(c=>_countryPage(c.id));
   else L.learn = [_countryPage(COUNTRIES[i-_CONT_ORDER.length][0])];

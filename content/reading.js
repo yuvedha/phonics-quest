@@ -25,7 +25,7 @@ const READING = [
     ["The chimp can chat and chomp on a chop.","What can the chimp do?","chat and chomp","sing and dance|jump and shout","🐒"],
     ["Chip the dog dug up a shiny dish!","What did Chip dig up?","a shiny dish","a shiny ship|a shiny fish","🐕"],
     ["Chef Josh can chop, shake and mash!","Who can chop?","Josh","Beth|Chen","👨‍🍳"],
-    ["A moth had a bath in a dish!","Where did the moth have a bath?","in a dish","in a ship|in a shed","🦋"],
+    ["A moth had a bath in a dish!","Where did the moth have a bath?","in a dish","in a ship|in a shed","🛁"],
     ["This thin chick is shy and wet.","How does the chick feel?","shy","fast|hot","🐥"]]},
   {name:"wh, ng, ck, qu, ph", focus:"Spot the special letters: wh, ng, ck, qu, ph.", hl:["wh","ng","ck","qu","ph"], items:[
     ["Quick! The duck got stuck in the muck!","Where was the duck stuck?","in the muck","in the sack|in the truck","🦆"],
