@@ -20,7 +20,10 @@ const CH = {
   c11:{icon:"🗺️", name:"Continents & Oceans", about:"Spot the seven continents by their shapes, then learn the oceans!", max:GEO_LEVELS.length},
   c12:{icon:"🧭", name:"Country Explorer", about:"Visit the countries of each continent: flags, capitals and fun facts!", max:COUNTRY_LEVELS.length},
   c13:{icon:"🌱", name:"Living World", about:"Life cycles, plants, animals, your five senses and the seasons!", max:SCI_LEVELS_LIVING.length},
-  c14:{icon:"🔬", name:"Science Lab", about:"Pushes and pulls, magnets, light, sound, weather, space and rocks!", max:SCI_LEVELS_LAB.length}
+  c14:{icon:"🔬", name:"Science Lab", about:"Pushes and pulls, magnets, light, sound, weather, space and rocks!", max:SCI_LEVELS_LAB.length},
+  c15:{icon:"✖️", name:"Times Tables", about:"Learn every times table and division fact, from 2 × 1 to 12 × 12!", max:TT_LEVELS.length},
+  c16:{icon:"✍️", name:"Grammar & Punctuation", about:"Capital letters, word classes, apostrophes, clauses and more!", max:GRAMMAR_LEVELS.length},
+  c17:{icon:"🦘", name:"Aussie Explorer", about:"States, capital cities, famous places and our neighbours!", max:AUS_LEVELS.length}
 };
 const CHS = Object.keys(CH);
 

@@ -36,8 +36,8 @@ RUN[ch] = level=>{
       const body = x.type==="num"
         ? `<div class="numans">${typed||"&nbsp;"}</div>
            <div class="numpad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="ghost" data-n="${n}">${n}</button>`).join("")}<button class="ghost" id="del">⌫</button><button class="ghost" data-n="0">0</button><button class="ok" id="go" ${!typed||done?"disabled":""}>✔</button></div>`
-        : `<div class="row">${x.opts.map((o,k)=>`<button class="ghost" style="font-size:30px;min-width:90px" data-o="${k}" ${done||wrongOpts.includes(k)?"disabled":""}>${o}</button>`).join("")}</div>`;
-      view(`<div class="card"><h2>🔢 Question ${i+1}/${qs.length}</h2>
+        : `<div class="row ${x.opts.some(o=>String(o).length>14)?"longopts":""}">${x.opts.map((o,k)=>`<button class="ghost" style="font-size:${x.opts.some(o=>String(o).length>14)?20:30}px;min-width:90px" data-o="${k}" ${done||wrongOpts.includes(k)?"disabled":""}>${o}</button>`).join("")}</div>`;
+      view(`<div class="card"><h2>${CH[ch].icon} Question ${i+1}/${qs.length}</h2>
         <div class="bar"><div style="width:${i/qs.length*100}%"></div></div>
         ${x.vis||""}<div class="mq">${x.q}</div>
         <button id="say">🔊 Read it to me</button>
@@ -50,7 +50,7 @@ RUN[ch] = level=>{
           document.onkeydown = e=>{ if(x.type!=="num"||done) return; if(/^[0-9]$/.test(e.key)) press(e.key); else if(e.key==="Backspace"){ typed = typed.slice(0,-1); draw(); } else if(e.key==="Enter") submit(); };
         });
     }
-    function press(n){ if(done || typed.length>=3) return; typed += n; draw(); }
+    function press(n){ if(done || typed.length>=7) return; typed += n; draw(); }
     function right(){
       done = true; const pts = attempts===0?8:attempts===1?4:2; if(attempts===0){ run.first++; stat(pre+x.key).ok++; }
       run.pts += pts; addPoints(pts); sndGood(); draw(`Yes! ${x.why||""} +${pts} ⭐`, "good-t"); later(()=>{ i++; ask(); }, 1600);
@@ -74,4 +74,7 @@ genChapter("c11", GEO_LEVELS, GEO_GEN, "g:");
 genChapter("c12", COUNTRY_LEVELS, GEO_GEN, "g:");
 genChapter("c13", SCI_LEVELS_LIVING, SCI_GEN, "y:");
 genChapter("c14", SCI_LEVELS_LAB, SCI_GEN, "y:");
+genChapter("c15", TT_LEVELS, TT_GEN, "n:");
+genChapter("c16", GRAMMAR_LEVELS, GRAM_GEN, "e:");
+genChapter("c17", AUS_LEVELS, AUS_GEN, "a:");
 

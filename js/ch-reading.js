@@ -1,6 +1,6 @@
 /* =============================================================
    CHAPTER 8: READING ROCKET (sentences and mini stories matched to the phonics so far)
-   She reads aloud, a grown-up taps "She read it!", then she answers a question.
+   She reads aloud, a grown-up taps "I read it!", then she answers a question.
    ============================================================= */
 /* ---- Listening to a whole sentence (Reading Rocket). Continuous, so slow readers can pause. ---- */
 const NUMW = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"];
@@ -33,9 +33,9 @@ MENU.c8 = ()=>{
   const p = P(), card = $(".card"), box = document.createElement("div"), on = p.micMode==="mic";
   box.style.cssText = "background:#fff8d6;border-radius:16px;padding:10px;margin:8px 0";
   box.innerHTML = `<b>How is her reading checked?</b>
-    <div class="row"><button class="opt ${on?"ghost":"on"}" id="modeG">👩‍👧 Grown-up taps “She read it”</button><button class="opt ${on?"on":"ghost"}" id="modeM" ${SR?"":"disabled"}>🎤 Microphone listens</button></div>
+    <div class="row"><button class="opt ${on?"ghost":"on"}" id="modeG">👩‍👧 Grown-up taps “Read it”</button><button class="opt ${on?"on":"ghost"}" id="modeM" ${SR?"":"disabled"}>🎤 Microphone listens</button></div>
     ${on?`<div><button class="small" id="micTest">🎤 Test microphone</button></div><div id="micOut" style="font-size:18px;min-height:24px"></div>
-      <div style="font-size:16px">She reads the sentence out loud. The microphone shows which words it heard in green. A grown-up can always tap “She read it” instead.</div>`:`<div style="font-size:16px">${SR?"A grown-up listens and taps the green button.":"This browser can't listen. Use Chrome or Edge."}</div>`}`;
+      <div style="font-size:16px">Your child reads the sentence out loud. The microphone shows which words it heard in green. A grown-up can always tap “She read it” instead.</div>`:`<div style="font-size:16px">${SR?"A grown-up listens and taps the green button.":"This browser can't listen. Use Chrome or Edge."}</div>`}`;
   card.insertBefore(box, card.children[2]);
   $("#modeG").onclick = ()=>{ setMicMode(false); MENU.c8(); };
   $("#modeM").onclick = ()=>{ setMicMode(true); MENU.c8(); };
@@ -65,11 +65,11 @@ RUN.c8 = level=>{
     view(`<div class="card"><h2>🚀 Read it! ${i+1}/${n}</h2>
       <div class="bar"><div style="width:${i/n*100}%"></div></div>
       <div class="rulebox">📘 ${L.focus}</div>
-      <div class="big">${e}</div>${sentHTML(t)}
+      <div class="big">${e}</div>${sentHTML(t, t.length>90)}
       <p style="font-size:16px;margin:2px">Tap any word to hear it.</p>
       <div class="row"><button id="hear" class="ghost">🔊 Hear it</button><button id="slow" class="ghost">🐢 Word by word</button></div>
       ${useMic?`<div style="margin-top:6px"><button id="mic" style="font-size:24px">🎤 Tap and read it out loud</button><div id="micOut" style="font-size:18px;min-height:26px;margin:4px"></div></div>`:""}
-      <div style="margin-top:8px"><button class="${useMic?"ghost small":"ok"}" id="did">✅ ${useMic?"Grown-up: she read it":"She read it!"}</button></div></div>`, ()=>{
+      <div style="margin-top:8px"><button class="${useMic?"ghost small":"ok"}" id="did">✅ ${useMic?"Grown-up: read it ✔":"I read it!"}</button></div></div>`, ()=>{
         wire();
         const mb = $("#mic");
         if(mb) mb.onclick = ()=>{

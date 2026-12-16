@@ -134,3 +134,20 @@ input.pin{font-family:inherit;font-size:28px;text-align:center;width:80%;max-wid
   .subtile .ti{width:132px;height:132px;font-size:76px}
 }
 .qmap.wide{max-width:none}
+
+/* ---- school year picker and grown-up level list ---- */
+.yrpick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 12px;padding:6px;border-radius:18px;transition:background .3s}
+.yrpick.need{background:#ffe3e8;box-shadow:0 0 0 3px #e0455f inset}
+.yrpick .yr{display:flex;flex-direction:column;align-items:center;min-width:104px;padding:8px 10px;margin:0;line-height:1.15}
+.yrpick .yr small{font-size:13px;font-weight:600;opacity:.8}
+.lvlist{margin:10px 0}
+.lvrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:2px dotted #ead9ff;font-size:17px}
+.lvrow button{margin:0;flex:none}
+.lvpick{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;margin:8px 0;text-align:left}
+.lvpick button{margin:0;text-align:left;font-size:16px}
+.lvpick button:disabled{opacity:1;cursor:default}
+.longopts{flex-direction:column;align-items:stretch}
+.longopts button{text-align:left;line-height:1.3;padding:10px 14px}
+.ttable{margin:6px auto;border-collapse:collapse;font-size:20px;background:#fff;border-radius:12px;overflow:hidden}
+.ttable th,.ttable td{padding:6px 14px;border-bottom:2px solid #ead9ff;text-align:left}
+.ttable th{background:#f3ecff}

@@ -9,11 +9,11 @@ function spellStep(o, cb){
   function draw(msg, cls){
     const sayBtn = !o.say ? "" : useMic
       ? `<button class="${listening?"alt pulse":"ghost"}" id="sayit" ${done||said?"disabled":""}>🎤 ${said?"You said it! ✅":listening?"Listening…":"Say it"}</button>`
-      : `<button class="${said?"ok":"ghost"}" id="sayit" ${done||said?"disabled":""}>👩‍👧 ${said?"She said it! ✅":"She said it"}</button>`;
+      : `<button class="${said?"ok":"ghost"}" id="sayit" ${done||said?"disabled":""}>👩‍👧 ${said?"Said it! ✅":"Said it"}</button>`;
     view(`<div class="card"><h2>${o.title}</h2>
       <div class="bar"><div style="width:${o.progress*100}%"></div></div>
       ${o.emoji?`<div class="big" style="margin-top:8px">${o.emoji}</div>`:`<div class="big">🔊</div>`}
-      <div style="font-size:18px;min-height:26px">${o.hint||""}${o.say&&!useMic?" A grown-up taps “She said it” for bonus stars.":""}</div>
+      <div style="font-size:18px;min-height:26px">${o.hint||""}${o.say&&!useMic?" A grown-up taps “Said it” for bonus stars.":""}</div>
       <div class="row">${sayBtn}<button class="ghost" id="hear">🔊 ${o.noAudio&&!usedHint?"Hint: hear it":"Hear the word"}</button></div>
       <div class="letters">${word.split("").map((c,k)=>`<div class="lt ${word.length>6?"sm":""} ${k<pos?"good":(k===pos&&flash?"bad":(k===pos?"blank active":"blank"))}">${k<pos?c:""}</div>`).join("")}</div>
       <div class="msg ${cls||""}">${sayMsg&&!msg?sayMsg:(msg||"")}</div>
@@ -158,7 +158,7 @@ MENU.c2 = ()=>{
   box.style.cssText = "background:#fff8d6;border-radius:16px;padding:10px;margin:8px 0";
   const on = p.micMode==="mic";
   box.innerHTML = `<b>How are the sounds checked?</b>
-    <div class="row"><button class="opt ${on?"ghost":"on"}" id="modeG">👩‍👧 Grown-up taps “She said it”</button><button class="opt ${on?"on":"ghost"}" id="modeM" ${SR?"":"disabled"}>🎤 Microphone listens</button></div>
+    <div class="row"><button class="opt ${on?"ghost":"on"}" id="modeG">👩‍👧 Grown-up taps “Said it”</button><button class="opt ${on?"on":"ghost"}" id="modeM" ${SR?"":"disabled"}>🎤 Microphone listens</button></div>
     ${on?`<div><button class="small" id="micTest">🎤 Test microphone</button></div><div id="micOut" style="font-size:18px;min-height:24px"></div>
     <details style="text-align:left;font-size:16px"><summary>Mic help</summary><ol>
       <li>Use <b>Chrome</b> or <b>Edge</b> and be online.</li><li>Click <b>Allow</b> when asked for the microphone.</li>
@@ -192,9 +192,9 @@ RUN.c2 = group=>{
         <div class="msg ${cls||""}">${listening?"🎧 Listening…":(msg||"")}</div>
         ${useMic ? `<div><button class="${listening?"alt pulse":"ok"}" id="mic" ${done?"disabled":""}>🎤 ${listening?"Listening…":"Tap and say it!"}</button>
           <button id="hear">🔊 Hear the word</button></div>
-          <div><button class="small ghost" id="grown" ${done?"disabled":""}>👩‍👧 She said it</button> <button class="small ghost" id="skip" ${done?"disabled":""}>Skip ➜</button></div>`
+          <div><button class="small ghost" id="grown" ${done?"disabled":""}>👩‍👧 Said it</button> <button class="small ghost" id="skip" ${done?"disabled":""}>Skip ➜</button></div>`
         : `<div style="font-size:18px;margin-bottom:6px">Grown-up: listen, then tap the green button.</div>
-          <div><button class="ok" id="grown" style="font-size:28px;padding:14px 26px" ${done?"disabled":""}>👩‍👧 She said it ✔</button></div>
+          <div><button class="ok" id="grown" style="font-size:28px;padding:14px 26px" ${done?"disabled":""}>👩‍👧 Said it ✔</button></div>
           <div><button id="hear">🔊 Hear the word</button> <button class="small ghost" id="skip" ${done?"disabled":""}>Not yet ➜</button></div>`}
         </div>`, ()=>{
           $("#hear").onclick = ()=>speak(key);

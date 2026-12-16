@@ -34,24 +34,49 @@ function bindBasics(av, onChange){
     else av[b.dataset.sel] = b.dataset.val;
     onChange(); });
 }
+/* school year buttons: Kindergarten to Year 6, with the usual ages */
+const yearPicker = sel => `<div class="yrpick">${YEARS.map(y=>`<button class="yr ${sel===y.id?"on":"ghost"}" data-yr="${y.id}"><b>${y.name}</b><small>age ${y.age}</small></button>`).join("")}</div>`;
+const thisYear = () => new Date().getFullYear();
+function setYear(p, yr){ p.year = yr; p.yearAt = thisYear(); saveDB(); }
+/* asked once for players made before school years, and again each new school year (NSW school years follow the calendar year) */
+function askYear(p, after){
+  const newYear = p.year && (p.yearAt||0) < thisYear();
+  const idx = YEARS.findIndex(y=>y.id===p.year), sug = newYear ? (YEARS[Math.min(idx+1, YEARS.length-1)]||{}).id : p.year;
+  let sel = sug;
+  function draw(){
+    view(`<div class="card"><div>${avatarSVG(p,150)}</div>
+      <h2>${newYear ? `🎉 Happy new school year, ${esc(p.name)}!` : `🎒 Which school year is ${esc(p.name)} in?`}</h2>
+      <p style="font-size:18px;margin:4px 0 10px">${newYear ? `Last year ${esc(p.name)} was in <b>${yearInfo(p.year).name}</b>. Which year are they in now?` : `Grown-ups: pick ${esc(p.name)}'s NSW school year. The levels will match what they learn at school. Stars already earned are kept.`}</p>
+      ${yearPicker(sel)}
+      <button class="ok" id="yGo" ${sel?"":"disabled"}>Done ▶</button>
+      <p style="font-size:15px;margin:8px 0 0">You can change this any time in the Grown-up corner.</p></div>`, ()=>{
+        $$("[data-yr]").forEach(b=>b.onclick=()=>{ sel = b.dataset.yr; draw(); });
+        $("#yGo").onclick = ()=>{ if(!sel) return; setYear(p, sel); sndWin(); after(); };
+      }, {bare:true});
+  }
+  draw();
+}
 function createProfile(){
-  const draft = {name:"", avatar:Object.assign({}, AV_DEFAULT, STYLE_PRESETS.girl)};
+  const draft = {name:"", avatar:Object.assign({}, AV_DEFAULT, STYLE_PRESETS.girl), year:""};
   function draw(){
     view(`<div class="card"><h1>✨ Make your player!</h1>
       <div class="closet"><div class="prev" id="prev">${avatarSVG({avatar:draft.avatar, equipped:{bg:"bg0"}}, 250)}</div>
       <div class="opts" style="text-align:left"><p style="margin:0 0 8px;text-align:center"><input type="text" id="nm" maxlength="14" placeholder="Your name" value="${esc(draft.name)}"></p>
       <div style="text-align:center"><b>I am a…</b><div class="row">${STYLES.map(([k,n])=>`<button class="opt ${draft.avatar.style===k?"on":"ghost"}" data-style="${k}">${n}</button>`).join("")}</div></div>
+      <div style="text-align:center;margin-top:10px"><b>🎒 My school year</b> <span style="font-size:15px">(grown-ups can help)</span>${yearPicker(draft.year)}</div>
       ${lookEditor(draft.avatar)}<hr style="border:none;border-top:3px dotted #ead9ff">${clothesEditor(draft.avatar)}</div></div>
       <div><button class="ok" id="go">Let's play! ▶</button>${DB.profiles.length?`<button class="ghost" id="cancel">Back</button>`:""}${(!DB.profiles.length && FS.handle)?`<div><button class="small alt" id="fsRest">📂 Restore from my auto-save file</button></div>`:""}${(typeof Cloud!=="undefined" && Cloud.on && !Cloud.user())?`<div><button class="small alt" id="cloudFirst">☁️ Sign in to get my progress</button></div>`:""}</div></div>`, ()=>{
         const cf = $("#cloudFirst"); if(cf) cf.onclick = ()=>cloudSignInScreen();
         const fr = $("#fsRest"); if(fr) fr.onclick = fsRestore;
         $("#nm").oninput = e=>{ draft.name = e.target.value; };
+        $$("[data-yr]").forEach(b=>b.onclick=()=>{ draft.name = $("#nm").value; draft.year = b.dataset.yr; const y=window.scrollY; draw(); window.scrollTo(0,y); });
         $$("[data-style]").forEach(b=>b.onclick=()=>{ draft.name = $("#nm").value; draft.avatar = Object.assign({}, AV_DEFAULT, STYLE_PRESETS[b.dataset.style]); draw(); });
         bindBasics(draft.avatar, ()=>{ draft.name = $("#nm").value; const y=window.scrollY; draw(); window.scrollTo(0,y); });
         $("#go").onclick = ()=>{
           const name = ($("#nm").value||"").trim();
           if(!name){ $("#nm").focus(); $("#nm").style.borderColor="#e0455f"; return; }
-          newProfile(name, draft.avatar); sndWin(); applyTheme(); home();
+          if(!draft.year){ draft.name = name; draw(); const yp = $(".yrpick"); yp.classList.add("need"); yp.scrollIntoView({block:"center"}); return; }
+          const np = newProfile(name, draft.avatar); setYear(np, draft.year); sndWin(); applyTheme(); home();
         };
         const c = $("#cancel"); if(c) c.onclick = profilesScreen;
       }, {bare:true});
@@ -63,24 +88,42 @@ function createProfile(){
    HOME + DAILY QUEST
    ============================================================= */
 const c6Ready = p => Object.keys(p.done.c3||{}).some(k=>p.done.c3[k]>=1);
-const activeChs = p => CHS.filter(ch=>ch!=="c6" || c6Ready(p));
-function todayLevel(p, ch){ return Math.min(p.prog[ch], CH[ch].max); }
+/* ---- School years: each player only sees the levels for their NSW school year (content/years.js) ---- */
+function yearLevels(p, ch){
+  if(CH[ch].daily) return yearLevels(p, "c3").length ? [1] : [];   // the daily digraph test goes with the digraph lessons
+  const all = Array.from({length:CH[ch].max}, (_,i)=>i+1), t = LEVEL_YEARS[ch];
+  if(!p || !p.year || !t) return all;
+  return all.filter(lv=>(t[lv-1]||"").includes(p.year));
+}
+/* a level is open if it is the first one for the year, the level before it (in this year) got 2+ stars,
+   or it was unlocked earlier (p.prog: by playing before school years came in, or by a grown-up) */
+function isOpen(p, ch, lv){
+  const L = yearLevels(p, ch), k = L.indexOf(lv);
+  return k === 0 || (k > 0 && (lv <= p.prog[ch] || (p.done[ch][L[k-1]]||0) >= 2));
+}
+/* today's level: the furthest open level on this year's trail */
+function todayLevel(p, ch){ const open = yearLevels(p, ch).filter(lv=>isOpen(p, ch, lv)); return open.length ? open[open.length-1] : 1; }
+const levelPos = (p, ch, lv) => yearLevels(p, ch).indexOf(lv) + 1;   // "Level 3" on this year's trail
+const activeChs = p => CHS.filter(ch=>yearLevels(p, ch).length && (ch!=="c6" || c6Ready(p)));
+const subjectChs = (p, sj) => sj.chs.filter(ch=>yearLevels(p, ch).length);
+const subjectsFor = p => SUBJECTS.filter(sj=>subjectChs(p, sj).length);
+const sjName = (p, sj) => (sj.older && p && "3456".includes(p.year||"K")) ? sj.older : sj.name;   // Years 3-6 see "English"
 const SUBJECTS = [
-  {id:"phonics", icon:"📖", name:"Phonics & Spelling", chs:["c1","c2","c3","c8","c4","c5","c6"]},
-  {id:"maths",   icon:"🔢", name:"Maths",              chs:["c7"]},
+  {id:"phonics", icon:"📖", name:"Phonics & Spelling", older:"English", chs:["c1","c16","c2","c3","c8","c4","c5","c6"]},
+  {id:"maths",   icon:"🔢", name:"Maths",              chs:["c7","c15"]},
   {id:"gk",      icon:"🌍", name:"General Knowledge",  chs:["c9","c10"]},
-  {id:"geo",     icon:"🗺️", name:"Geography",          chs:["c11","c12"]},
+  {id:"geo",     icon:"🗺️", name:"Geography",          chs:["c17","c11","c12"]},
   {id:"sci",     icon:"🔬", name:"Science",            chs:["c13","c14"]}
 ];
 const subjectOf = ch => (SUBJECTS.find(sj=>sj.chs.includes(ch))||SUBJECTS[0]).id;
 function subjectScreen(id){
   const p = P(), sj = SUBJECTS.find(x=>x.id===id) || SUBJECTS[0], d = dailyNow(p);
   backTo = home;
-  view(`<div class="card"><h2 style="margin-bottom:2px">${sj.icon} ${sj.name}</h2>
+  view(`<div class="card"><h2 style="margin-bottom:2px">${sj.icon} ${sjName(p, sj)}</h2>
     <p style="font-size:18px;margin:4px 0 12px">Tap a picture to open its quest map. Finish at least one level today!</p>
-    <div class="subtiles">${sj.chs.map(ch=>{
+    <div class="subtiles">${subjectChs(p, sj).map(ch=>{
       const lv = todayLevel(p,ch), done = d.chapters.includes(ch), st = p.done[ch][lv]||0, locked = ch==="c6" && !c6Ready(p);
-      const line = locked ? "Finish a Digraph Lesson first" : CH[ch].daily ? "A new test every day" : `Level ${lv} of ${CH[ch].max}`;
+      const line = locked ? "Finish a Digraph Lesson first" : CH[ch].daily ? "A new test every day" : `Level ${levelPos(p,ch,lv)} of ${yearLevels(p,ch).length}`;
       return `<button class="subtile ${done?"done":""} ${locked?"locked":""}" data-ch="${ch}" aria-label="${esc(CH[ch].name)}${locked?", locked":""}">
         <span class="ti" style="background:linear-gradient(160deg,${themeFor(ch).sky[0]},${themeFor(ch).sky[1]})">${CH[ch].icon}${done?`<span class="tdone">✅</span>`:""}${locked?`<span class="tdone">🔒</span>`:""}</span>
         <span class="tn">${CH[ch].name}</span><span class="tl">${line}</span>${!locked && !CH[ch].daily ? starRow(st,16) : ""}</button>`;
@@ -97,6 +140,7 @@ function home(){
   backTo = null;
   const p = P(); if(!p) return profilesScreen();
   applyTheme();
+  if(!p.year || (p.yearAt||0) < thisYear()) return askYear(p, home);
   const d = dailyNow(p), goalDone = d.count >= 1;
   const streak = (p.streak.last===todayStr() || p.streak.last===yesterdayStr()) ? p.streak.n : 0;
   const nextItem = ITEMS.filter(i=>!p.owned.includes(i.id) && i.cost>0).sort((a,b)=>a.cost-b.cost)[0];
@@ -113,8 +157,8 @@ function home(){
     </div>
     <div class="card"><h2>🗓️ Today's Quest</h2>
       <p style="margin-top:0;font-size:18px">Finish at least one level today. Do more for bonus stars!</p>
-      <div class="row">${SUBJECTS.map(sj=>{ const act = sj.chs.filter(c=>activeChs(p).includes(c)), dn = act.filter(c=>d.chapters.includes(c)).length;
-        return `<button class="subj ${dn&&dn===act.length?"alldone":""}" data-subj="${sj.id}"><span class="si">${sj.icon}</span><span class="sn">${sj.name}</span><span class="ss">${dn} of ${act.length} done today ${dn===act.length&&act.length?"✅":""}</span></button>`; }).join("")}</div>
+      <div class="row">${subjectsFor(p).map(sj=>{ const act = sj.chs.filter(c=>activeChs(p).includes(c)), dn = act.filter(c=>d.chapters.includes(c)).length;
+        return `<button class="subj ${dn&&dn===act.length?"alldone":""}" data-subj="${sj.id}"><span class="si">${sj.icon}</span><span class="sn">${sjName(p, sj)}</span><span class="ss">${dn} of ${act.length} done today ${dn===act.length&&act.length?"✅":""}</span></button>`; }).join("")}</div>
     </div></div>
     
   `, ()=>{
@@ -175,6 +219,7 @@ const MENU = {}, RUN = {};
 
 function recordLevelDone(ch, level, stars){
   const p = P(), notes = [], d = todayStr();
+  const L = yearLevels(p, ch), k = L.indexOf(level), nxt = L[k+1], wasOpen = nxt && isOpen(p, ch, nxt), wasToday = level === todayLevel(p, ch);
   p.done[ch][level] = Math.max(stars, p.done[ch][level]||0);
   (p.log = p.log || []).push({d, ch, lv:level, st:stars}); if(p.log.length>400) p.log.splice(0, p.log.length-400);
   if(p.daily.date !== d) p.daily = {date:d, chapters:[], count:0};
@@ -187,15 +232,15 @@ function recordLevelDone(ch, level, stars){
   }
   if(activeChs(p).every(c=>p.daily.chapters.includes(c)) && !p.daily.allBonus){ p.daily.allBonus = true; addPoints(CONFIG.allChaptersBonus); notes.push(`🌟 Every chapter done today! +${CONFIG.allChaptersBonus} ⭐`); }
   if(CH[ch].daily){ /* daily test: no levels to unlock */ }
-  else if(level === p.prog[ch] && stars >= 2 && p.prog[ch] < CH[ch].max){ p.prog[ch]++; notes.push(`🔓 Level ${p.prog[ch]} unlocked in ${CH[ch].name}!`); }
-  else if(level === p.prog[ch] && stars < 2) notes.push(`Try level ${level} again to unlock the next one. You can do it!`);
+  else if(nxt && !wasOpen && stars >= 2){ notes.push(`🔓 Level ${k+2} unlocked in ${CH[ch].name}!`); }
+  else if(nxt && !wasOpen && wasToday && stars < 2) notes.push(`Try level ${k+1} again to unlock the next one. You can do it!`);
   saveDB(); return notes;
 }
 function finishScreen(ch, level, run, ratio, hi=0.8, mid=0.5){
   const stars = starsFor(ratio, hi, mid), bonus = 10 + stars*3;
   addPoints(bonus);
   const notes = recordLevelDone(ch, level, stars), p = P();
-  const nextLevel = (level < CH[ch].max && level+1 <= p.prog[ch]) ? level+1 : level;
+  const L = yearLevels(p, ch), nx = L[L.indexOf(level)+1], nextLevel = (nx && isOpen(p, ch, nx)) ? nx : level;
   sndWin(); confetti();
   view(`<div class="card"><h1>🎉 Level complete! 🎉</h1><div>${avatarSVG(p,230,"cheer")}</div>
     <div>${starRow(stars,52)}</div><p style="font-size:22px;margin:4px 0"><b>${STAR_WORDS[stars]}</b></p>

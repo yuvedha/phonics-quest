@@ -26,6 +26,9 @@ const QUEST_THEMES = {
   c4: {name:"Art Gallery",       sky:["#fff8ef","#ffe0f0"], blob:["#ffb3c7","#a5d8ff","#ffe066","#b2f2bb","#d0bfff"], trail:"#ffffff", edge:"#9b5de5", dash:"#ff922b", node:"#ff922b", ink:"#fff", deco:["🖼️","🎨","🖍️","🖌️","🌈","✏️","🧸","🌟"], start:"🚩", goal:"🏆", trav:"🖌️"},
   c5: {name:"Mystery Town",      sky:["#26324f","#55617f"], blob:"#ffffff", trail:"#e9d8a6", edge:"#7a6a3a", dash:"#ffffff", node:"#2ec4b6", ink:"#0d2b2a", deco:["🔍","🕵️","🐾","🏠","🌙","🔦","🏚️","🐈‍⬛"], start:"🚩", goal:"🗝️", trav:"🔦", dark:true},
   // maths
+  c15:{name:"Times Table Towers", sky:["#fff0f6","#d0bfff"], blob:"#ffffff", trail:"#ffe066", edge:"#c99a00", dash:"#ffffff", node:"#e64980", ink:"#fff", deco:["🏰","🎈","⭐","✖️","🧮","🎪","🎠","🎡"], start:"🚩", goal:"👑", trav:"🎈", tex:"nums"},
+  c16:{name:"Story Castle", sky:["#fdf3e1","#f7c6a3"], blob:"#ffffff", trail:"#e9d5b7", edge:"#9c6b3c", dash:"#ffffff", node:"#7048e8", ink:"#fff", deco:["📜","🪶","📚","✒️","🏰","🐉","🖋️","📖"], start:"🚩", goal:"🏰", trav:"🪶"},
+  c17:{name:"Outback Road Trip", sky:["#ffe8cc","#f08c4a"], blob:"#e8590c", trail:"#f6d7a7", edge:"#8a4b1f", dash:"#ffffff", node:"#2b8a3e", ink:"#fff", deco:["🦘","🐨","🌵","🪨","🚙","🦎","🌞","🐪"], start:"🚩", goal:"🏕️", trav:"🚙"},
   c7: {name:"Number Land",       sky:["#e7f5ff","#cfe0ff"], blob:"#ffffff", trail:"#ffffff", edge:"#4dabf7", dash:"#ff922b", node:"#4c6ef5", ink:"#fff", deco:["1️⃣","2️⃣","3️⃣","➕","➖","✖️","🧮","📐","🔢","🔟"], start:"🚩", goal:"💯", trav:"🎈", tex:"nums"},
   // general knowledge
   c9: {name:"Clock Tower Town",  sky:["#ffe8b3","#8d9be0"], blob:"#ffffff", trail:"#f1e3c6", edge:"#8d6e4c", dash:"#ffffff", node:"#ff922b", ink:"#fff", deco:["🕰️","⏰","☀️","🌙","🏘️","⌛","🌇","📅"], start:"🚩", goal:"🕰️", trav:"⌛"},
@@ -54,7 +57,10 @@ const CH_FX = {
   c11:["🌍","🌎","🌏","🧭","🌊"],
   c12:["🇦🇺","🇯🇵","🇧🇷","🇰🇪","🇫🇷","🇨🇦","🇮🇳"],
   c13:["🌱","🐛","🦋","🌻","🐣","🍂"],
-  c14:["🧲","💡","🔊","🪨","🌈","🔬"]
+  c14:["🧲","💡","🔊","🪨","🌈","🔬"],
+  c15:["2×","3×","×","=","12","24","36","÷"],
+  c16:[".","?","!",",","’","“ ”","ABC"],
+  c17:["🦘","🐨","🇦🇺","🌏","🏖️","🪃"]
 };
 const FX_INK = ["#ff6b9d","#4dabf7","#9b5de5","#ff922b","#2fb380","#f2b705"];
 /* How each kind of scenery moves: always slow and small so it never distracts */
@@ -64,8 +70,9 @@ const DECO_MOVE = {"🦋":"drift","🐦":"drift","🦜":"drift","🐬":"drift","
 /* small repeatable random numbers, so a chapter's map looks the same every visit */
 function seeded(str){ let h = 2166136261; for(const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ()=>{ h = Math.imul(h ^ (h>>>15), 2246822507); h = Math.imul(h ^ (h>>>13), 3266489909); return ((h ^= h>>>16) >>> 0) / 4294967296; }; }
 
-function questMapSVG(ch, n, p, wide){
-  const th = themeFor(ch), cur = todayLevel(p, ch), rnd = seeded(ch);
+/* L: the level numbers on this player's trail (their school year), in order */
+function questMapSVG(ch, L, p, wide){
+  const n = L.length, th = themeFor(ch), cur = todayLevel(p, ch), rnd = seeded(ch);
   const f = v=>v.toFixed(1);
   let W, H, TOP = 130, GAP = 118, pts, all, xAt;
   if(!wide){
@@ -133,7 +140,7 @@ function questMapSVG(ch, n, p, wide){
   // a traveller that drifts very slowly along the trail
   s += `<g class="qtrav" opacity=".9">${T(0, 9, 26, th.trav||"✨")}<animateMotion dur="${Math.round(30 + n*5)}s" repeatCount="indefinite" path="${d}"/></g>`;
   // start and goal
-  const allDone = pts.every((_,i)=>(p.done[ch][i+1]||0) >= 2);
+  const allDone = L.every(lv=>(p.done[ch][lv]||0) >= 2);
   s += `<g>${T(all[0][0], all[0][1]+14, 40, th.start)}<text x="${all[0][0]+30}" y="${all[0][1]+8}" font-size="17" font-weight="900" fill="${th.dark?"#fff":"#3b2a5a"}">Start</text></g>`;
   const g = all[all.length-1];
   s += `<g class="${allDone?"qgoal-done":""}">${allDone?`<circle cx="${g[0]}" cy="${g[1]-10}" r="44" fill="#fff59d" opacity=".55"/>`:""}${T(g[0], g[1]+12, 62, th.goal, allDone?"":'opacity=".55"')}<text x="${g[0]}" y="${g[1]+44}" font-size="16" font-weight="900" text-anchor="middle" fill="${th.dark?"#fff":"#3b2a5a"}">${allDone?"Quest complete!":"Quest goal"}</text></g>`;
@@ -141,21 +148,21 @@ function questMapSVG(ch, n, p, wide){
   s += `<defs><clipPath id="qfaceclip${ch}"><circle cx="15" cy="16" r="15"/></clipPath><g id="qface${ch}"><g clip-path="url(#qfaceclip${ch})">${avatarSVG(p, 30)}</g></g></defs>`;
   // level stops
   pts.forEach(([x,y],i)=>{
-    const lv = i+1, st = p.done[ch][lv]||0, locked = lv > cur, isCur = lv === cur;
+    const lv = L[i], st = p.done[ch][lv]||0, locked = !isOpen(p, ch, lv), isCur = lv === cur;
     const fill = locked ? "#c9c7d6" : th.node, ink = locked ? "#7d7a92" : th.ink;
     const fin = st >= 2 && !isCur, R = fin ? 22 : 30, k1 = R/30;   // finished stops are drawn smaller
-    s += `<g class="qnode ${isCur?"qcur":""} ${locked?"qlocked":""} ${fin?"qfin":""}" data-lv="${lv}" role="button" tabindex="0" aria-label="Level ${lv}${locked?", locked":`, ${st} of ${MAX_STARS} stars`}${fin?", finished":""}">`;
+    s += `<g class="qnode ${isCur?"qcur":""} ${locked?"qlocked":""} ${fin?"qfin":""}" data-lv="${lv}" role="button" tabindex="0" aria-label="Level ${i+1}${locked?", locked":`, ${st} of ${MAX_STARS} stars`}${fin?", finished":""}">`;
     s += `<ellipse cx="${f(x)}" cy="${f(y+R+1)}" rx="${f(26*k1)}" ry="${f(7*k1)}" fill="#000" opacity=".18"/>`;
     if(isCur) s += `<circle class="qring" cx="${f(x)}" cy="${f(y)}" r="38" fill="none" stroke="#ffd84d" stroke-width="6"/>`;
     s += `<circle cx="${f(x)}" cy="${f(y)}" r="${R}" fill="${fill}" stroke="#fff" stroke-width="${fin?4:5}"/><ellipse cx="${f(x-8*k1)}" cy="${f(y-12*k1)}" rx="${f(12*k1)}" ry="${f(6*k1)}" fill="#fff" opacity=".3"/>`;
-    s += locked ? T(f(x), f(y+9), 24, "🔒") : `<text x="${f(x)}" y="${f(y+9*k1)}" font-size="${f(26*k1)}" font-weight="900" text-anchor="middle" fill="${ink}">${lv}</text>`;
+    s += locked ? T(f(x), f(y+9), 24, "🔒") : `<text x="${f(x)}" y="${f(y+9*k1)}" font-size="${f(26*k1)}" font-weight="900" text-anchor="middle" fill="${ink}">${i+1}</text>`;
     if(!locked) s += [-2,-1,0,1,2].map(k=>{ const on = k+3 <= st, sp = fin ? 12 : 15; return `<polygon points="${_star(x+k*sp, y+R+17-k*k*1.8*k1, 7.6*k1, 3.4*k1)}" fill="${on?"#ffc300":"#fff"}" fill-opacity="${on?1:.6}" stroke="${on?"#b8860b":"#0003"}" stroke-width="1.2"/>`; }).join("");
     if(fin) s += `<g pointer-events="none"><circle cx="${f(x+21)}" cy="${f(y-19)}" r="17" fill="#fff"/><use href="#qface${ch}" x="${f(x+6)}" y="${f(y-35)}"/><circle cx="${f(x+21)}" cy="${f(y-19)}" r="16" fill="none" stroke="${th.node}" stroke-width="2.4"/></g>`;
     s += `</g>`;
   });
   // the player stands on today's level
-  if(cur >= 1 && cur <= n){
-    const [x,y] = pts[cur-1], ax = x > W/2 ? x-98 : x+40;
+  if(L.includes(cur)){
+    const [x,y] = pts[L.indexOf(cur)], ax = x > W/2 ? x-98 : x+40;
     if(wide) s += `<g class="qme" pointer-events="none"><rect x="${f(x-37)}" y="${f(y-122)}" width="74" height="74" rx="16" fill="#fff"/><path d="M${f(x-9)} ${f(y-49)} L${f(x)} ${f(y-38)} L${f(x+9)} ${f(y-49)}Z" fill="#fff"/><g transform="translate(${f(x-33)} ${f(y-118)})">${avatarSVG(p, 66)}</g></g>`;
     else s += `<g class="qme" pointer-events="none"><rect x="${f(ax-4)}" y="${f(y-74)}" width="66" height="70" rx="14" fill="#fff"/><path d="M${f(x > W/2 ? ax+62 : ax-4)} ${f(y-30)} L${f(x > W/2 ? ax+74 : ax-16)} ${f(y-14)} L${f(x > W/2 ? ax+62 : ax-4)} ${f(y-18)}Z" fill="#fff"/><g transform="translate(${f(ax)} ${f(y-70)})">${avatarSVG(p, 58)}</g></g>`;
   }
@@ -172,17 +179,17 @@ window.addEventListener("resize", ()=>{ clearTimeout(_qResize); _qResize = setTi
 
 function levelMenu(ch, rows){
   backTo = ()=>subjectScreen(subjectOf(ch));
-  const p = P(), n = rows.length, cur = todayLevel(p, ch), th = themeFor(ch);
-  const got = rows.reduce((a,_,i)=>a + (p.done[ch][i+1]||0), 0);
+  const p = P(), L = yearLevels(p, ch), n = L.length, cur = todayLevel(p, ch), th = themeFor(ch), yi = yearInfo(p.year);
+  const got = L.reduce((a,lv)=>a + (p.done[ch][lv]||0), 0);
   view(`<div class="card"><h2 style="margin-bottom:2px">${CH[ch].icon} ${CH[ch].name}</h2>
-      <div style="font-size:18px"><b>🗺️ ${th.name}</b> · <span class="starrow" style="font-size:20px">★</span> ${got} of ${n*MAX_STARS} stars</div>
+      <div style="font-size:18px"><b>🗺️ ${th.name}</b> · <span class="starrow" style="font-size:20px">★</span> ${got} of ${n*MAX_STARS} stars${yi?` · 🎒 ${yi.name}`:""}</div>
       <p style="font-size:16px;margin:6px 0 0">${CH[ch].about} Tap a stop on the trail to play.</p></div>
-    <div class="qmap ${wideMap()?"wide":""}" data-ch="${ch}">${questMapSVG(ch, n, p, wideMap())}</div>`, ()=>{
+    <div class="qmap ${wideMap()?"wide":""}" data-ch="${ch}">${questMapSVG(ch, L, p, wideMap())}</div>`, ()=>{
     const open = lv=>{
-      const st = p.done[ch][lv]||0, locked = lv > cur;
-      showModal(`<h2 style="margin:0">Level ${lv}${lv===cur?" · Today":""}</h2><div style="font-size:18px;margin:8px 0">${rows[lv-1]}</div>
+      const st = p.done[ch][lv]||0, locked = !isOpen(p, ch, lv), pos = L.indexOf(lv)+1;
+      showModal(`<h2 style="margin:0">Level ${pos}${lv===cur?" · Today":""}</h2><div style="font-size:18px;margin:8px 0">${rows[lv-1]}</div>
         ${locked?"":`<div>${starRow(st,34)}</div>`}
-        ${locked?`<p style="font-size:18px">🔒 Get 2 or more stars on level ${cur} to open the trail to here.</p><button class="ok" id="mClose">OK</button>`
+        ${locked?`<p style="font-size:18px">🔒 Get 2 or more stars on level ${pos-1} to open the trail to here.</p><button class="ok" id="mClose">OK</button>`
                 :`<button class="ok" id="mPlay">${st?"Play again":"Play"} ▶</button><button class="ghost" id="mClose">Close</button>`}`, m=>{
         m.onclick = e=>{ if(e.target===m) closeModal(); };
         $("#mClose").onclick = closeModal;
