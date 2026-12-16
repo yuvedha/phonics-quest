@@ -7,9 +7,9 @@ function profilesScreen(){
     <div class="row">${DB.profiles.map(p=>`<button class="ghost" data-id="${p.id}" style="padding:10px">${avatarSVG(p,100)}<div>${esc(p.name)}</div></button>`).join("")}</div>
     <button class="ok" id="newP">➕ New player</button> <button class="small ghost" id="gAll">👩‍👧 Grown-up corner</button> ${(typeof Cloud!=="undefined" && Cloud.on && !Cloud.user()) ? `<button class="small ghost" id="gCloud">☁️ Sign in to get my progress</button>` : ""}</div>`, ()=>{
       $$("[data-id]").forEach(b=>b.onclick=()=>{ DB.current = b.dataset.id; saveDB(); applyTheme(); home(); });
-      $("#newP").onclick = ()=>createProfile();
+      $("#newP").onclick = ()=> DB.profiles.length ? askPin("Add a new player", createProfile) : createProfile();
       $("#gAll").onclick = ()=>askPin("Grown-up corner", grownUpAll);
-      const gc = $("#gCloud"); if(gc) gc.onclick = ()=>cloudSignInScreen("", {mode:"in", back:null});
+      const gc = $("#gCloud"); if(gc) gc.onclick = ()=>parentGate(()=>cloudSignInScreen("", {mode:"in", back:null}), "Signing in is for grown-ups.");
     }, {bare:true});
 }
 const optRow = (label,key,arr,cur) => `<div style="margin:8px 0"><b>${label}</b><div class="row">${arr.map(([k,n])=>`<button class="opt ${cur===k?"on":"ghost"}" data-sel="${key}" data-val="${k}">${n}</button>`).join("")}</div></div>`;
@@ -39,6 +39,7 @@ const yearPicker = sel => `<div class="yrpick">${YEARS.map(y=>`<button class="yr
 const thisYear = () => new Date().getFullYear();
 function setYear(p, yr){ p.year = yr; p.yearAt = thisYear(); saveDB(); }
 /* asked once for players made before school years, and again each new school year (NSW school years follow the calendar year) */
+const YEAR_LATER = new Set();   // players whose new-year question was put off until the next time the app opens
 function askYear(p, after){
   const newYear = p.year && (p.yearAt||0) < thisYear();
   const idx = YEARS.findIndex(y=>y.id===p.year), sug = newYear ? (YEARS[Math.min(idx+1, YEARS.length-1)]||{}).id : p.year;
@@ -48,10 +49,11 @@ function askYear(p, after){
       <h2>${newYear ? `🎉 Happy new school year, ${esc(p.name)}!` : `🎒 Which school year is ${esc(p.name)} in?`}</h2>
       <p style="font-size:18px;margin:4px 0 10px">${newYear ? `Last year ${esc(p.name)} was in <b>${yearInfo(p.year).name}</b>. Which year are they in now?` : `Grown-ups: pick ${esc(p.name)}'s NSW school year. The levels will match what they learn at school. Stars already earned are kept.`}</p>
       ${yearPicker(sel)}
-      <button class="ok" id="yGo" ${sel?"":"disabled"}>Done ▶</button>
-      <p style="font-size:15px;margin:8px 0 0">You can change this any time in the Grown-up corner.</p></div>`, ()=>{
+      <div><button class="ok" id="yGo" ${sel?"":"disabled"}>🔒 Grown-up: confirm</button>${p.year?`<button class="ghost" id="yLater">Not now</button>`:""}</div>
+      <p style="font-size:15px;margin:8px 0 0">A grown-up confirms with the PIN. You can change this any time in the Grown-up corner.</p></div>`, ()=>{
         $$("[data-yr]").forEach(b=>b.onclick=()=>{ sel = b.dataset.yr; draw(); });
-        $("#yGo").onclick = ()=>{ if(!sel) return; setYear(p, sel); sndWin(); after(); };
+        $("#yGo").onclick = ()=>{ if(!sel) return; askPin("Confirm the school year", ()=>{ setYear(p, sel); sndWin(); after(); }); };
+        const yl = $("#yLater"); if(yl) yl.onclick = ()=>{ YEAR_LATER.add(p.id); after(); };
       }, {bare:true});
   }
   draw();
@@ -66,8 +68,8 @@ function createProfile(){
       <div style="text-align:center;margin-top:10px"><b>🎒 My school year</b> <span style="font-size:15px">(grown-ups can help)</span>${yearPicker(draft.year)}</div>
       ${lookEditor(draft.avatar)}<hr style="border:none;border-top:3px dotted #ead9ff">${clothesEditor(draft.avatar)}</div></div>
       <div><button class="ok" id="go">Let's play! ▶</button>${DB.profiles.length?`<button class="ghost" id="cancel">Back</button>`:""}${(!DB.profiles.length && FS.handle)?`<div><button class="small alt" id="fsRest">📂 Restore from my auto-save file</button></div>`:""}${(typeof Cloud!=="undefined" && Cloud.on && !Cloud.user())?`<div><button class="small alt" id="cloudFirst">☁️ Sign in to get my progress</button></div>`:""}</div></div>`, ()=>{
-        const cf = $("#cloudFirst"); if(cf) cf.onclick = ()=>cloudSignInScreen("", {mode:"in", back:null});
-        const fr = $("#fsRest"); if(fr) fr.onclick = fsRestore;
+        const cf = $("#cloudFirst"); if(cf) cf.onclick = ()=>parentGate(()=>cloudSignInScreen("", {mode:"in", back:null}), "Signing in is for grown-ups.");
+        const fr = $("#fsRest"); if(fr) fr.onclick = ()=>parentGate(fsRestore, "Restoring saved progress is for grown-ups.");
         $("#nm").oninput = e=>{ draft.name = e.target.value; };
         $$("[data-yr]").forEach(b=>b.onclick=()=>{ draft.name = $("#nm").value; draft.year = b.dataset.yr; const y=window.scrollY; draw(); window.scrollTo(0,y); });
         $$("[data-style]").forEach(b=>b.onclick=()=>{ draft.name = $("#nm").value; draft.avatar = Object.assign({}, AV_DEFAULT, STYLE_PRESETS[b.dataset.style]); draw(); });
@@ -150,7 +152,7 @@ function home(){
   backTo = null;
   const p = P(); if(!p) return profilesScreen();
   applyTheme();
-  if(!p.year || (p.yearAt||0) < thisYear()) return askYear(p, home);
+  if(!p.year || ((p.yearAt||0) < thisYear() && !YEAR_LATER.has(p.id))) return askYear(p, home);
   const d = dailyNow(p), goalDone = d.count >= 1;
   const streak = (p.streak.last===todayStr() || p.streak.last===yesterdayStr()) ? p.streak.n : 0;
   const cc = continueCh(p), clv = cc ? todayLevel(p, cc) : 0, started = (p.log||[]).length > 0;

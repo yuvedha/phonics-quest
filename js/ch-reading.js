@@ -1,6 +1,6 @@
 /* =============================================================
    CHAPTER 8: READING ROCKET (sentences and mini stories matched to the phonics so far)
-   She reads aloud, a grown-up taps "I read it!", then she answers a question.
+   The child reads aloud, a grown-up taps "Read it" (or the microphone listens), then they answer a question.
    ============================================================= */
 /* ---- Listening to a whole sentence (Reading Rocket). Continuous, so slow readers can pause. ---- */
 const NUMW = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"];
@@ -30,22 +30,7 @@ function listenSentence(onText, onDone, onFail, onStart, isComplete){
 }
 MENU.c8 = ()=>{
   levelMenu("c8", READING.map(l=>l.name));
-  const p = P(), card = $(".card"), box = document.createElement("div"), on = p.micMode==="mic";
-  box.style.cssText = "background:#fff8d6;border-radius:16px;padding:10px;margin:8px 0";
-  box.innerHTML = `<b>How is the reading checked?</b>
-    <div class="row"><button class="opt ${on?"ghost":"on"}" id="modeG">👩‍👧 Grown-up taps “Read it”</button><button class="opt ${on?"on":"ghost"}" id="modeM" ${SR?"":"disabled"}>🎤 Microphone listens</button></div>
-    ${on?`<div><button class="small" id="micTest">🎤 Test microphone</button></div><div id="micOut" style="font-size:18px;min-height:24px"></div>
-      <div style="font-size:16px">Your child reads the sentence out loud. The microphone shows which words it heard in green. A grown-up can always tap “She read it” instead.</div>`:`<div style="font-size:16px">${SR?"A grown-up listens and taps the green button.":"This browser can't listen. Use Chrome or Edge."}</div>`}`;
-  card.insertBefore(box, card.children[2]);
-  $("#modeG").onclick = ()=>{ setMicMode(false); MENU.c8(); };
-  $("#modeM").onclick = ()=>{ setMicMode(true); MENU.c8(); };
-  const mt = $("#micTest");
-  if(mt) mt.onclick = ()=>{
-    const out = $("#micOut"); out.textContent = "Asking for the microphone… say “hello”";
-    listen(alts=>{ out.innerHTML = `<span class="good-t">✅ It works! I heard: “${esc(alts[0])}”</span>`; },
-           err=>{ out.innerHTML = `<span class="bad-t">${esc(micMessage(err))}</span>`; },
-           ()=>{ out.textContent = "🎧 Listening… say “hello”"; });
-  };
+  micNote("reading");
 };
 RUN.c8 = level=>{
   const L = READING[level-1], items = shuffle(L.items).slice(0, 6), n = items.length;

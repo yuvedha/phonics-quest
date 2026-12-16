@@ -220,3 +220,5 @@ body.hastabs #app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .signin .eye{margin:0;padding:8px 10px;font-size:20px}
 .signin .gutabs{justify-content:center}
 .signnote{font-size:14px;opacity:.8;max-width:420px;margin:12px auto 0}
+
+.micnote{background:#fff8d6;border-radius:14px;padding:8px 12px;margin:8px 0;font-size:17px}

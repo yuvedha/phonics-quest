@@ -169,7 +169,10 @@ function showGrownUp(tab){
     <h3>💾 Backup</h3><p style="font-size:18px">Last backup: <b>${p.lastBackup||"never"}</b>. The home screen reminds you each week.</p>
     <div class="row"><button class="small" id="exp">💾 Save a backup file</button><button class="small ghost" id="imp">📂 Restore from backup</button></div>
     <input type="file" id="file" accept=".json" style="display:none">
-    <h3>🔊 Sound checking</h3><p style="font-size:18px">Currently: <b>${p.micMode==="mic"?"microphone listens":"grown-up taps “Said it”"}</b>. Change it on the Say the Sounds map.</p>
+    <h3>🔊 Sound and reading checking</h3><p style="font-size:18px">How Say the Sounds and Reading Rocket check that ${esc(p.name)} said it right.</p>
+    <div class="row" style="justify-content:flex-start"><button class="opt ${p.micMode==="mic"?"ghost":"on"}" id="modeG">👩‍👧 Grown-up listens and taps</button><button class="opt ${p.micMode==="mic"?"on":"ghost"}" id="modeM" ${SR?"":"disabled"}>🎤 Microphone listens</button></div>
+    ${!SR?`<p style="font-size:16px">This browser can't listen. Use Chrome, Edge or Safari to use the microphone.</p>`:p.micMode==="mic"?`<div class="row" style="justify-content:flex-start"><button class="small" id="micTest">🎤 Test microphone</button><span id="micOut" style="font-size:17px"></span></div>
+    <details style="font-size:16px"><summary>Mic help</summary><ol><li>Use <b>Chrome</b>, <b>Edge</b> or <b>Safari</b> and be online.</li><li>Tap <b>Allow</b> when asked for the microphone.</li><li>Windows: Settings, Privacy &amp; security, Microphone: allow your browser.</li></ol></details>`:""}
     <h3>👥 Players on this device</h3><div class="row" style="justify-content:flex-start">${DB.profiles.map(x=>`<div class="card" style="margin:4px;padding:8px 12px;display:flex;align-items:center;gap:8px">${avatarSVG(x,44)}<b>${esc(x.name)}</b><button class="small alt" data-rm="${x.id}">🗑 Remove</button></div>`).join("")}</div>
     <h3>🔒 Security and privacy</h3><div class="row"><button class="small ghost" id="voiceBtn">🔊 Voice</button><button class="small ghost" id="chpin">🔑 Change grown-up PIN</button><button class="small ghost" id="priv">🔒 Privacy policy</button></div>`;
   view(`<div class="card" style="text-align:left"><h2>👩‍👧 Grown-up corner: ${esc(p.name)}</h2>
@@ -183,6 +186,12 @@ function showGrownUp(tab){
       on("voiceBtn", voiceDialog);
       on("chpin", ()=>setPinDialog("Change grown-up PIN", showGrownUp));
       on("priv", ()=>openExternal(new URL("privacy.html", location.href).href));
+      on("modeG", ()=>{ setMicMode(false); showGrownUp("settings"); });
+      on("modeM", ()=>{ setMicMode(true); showGrownUp("settings"); });
+      on("micTest", ()=>{ const out = $("#micOut"); out.textContent = "Asking for the microphone… say “hello”";
+        listen(alts=>{ out.innerHTML = `<span class="good-t">✅ It works! I heard: “${esc(alts[0])}”</span>`; },
+               err=>{ out.innerHTML = `<span class="bad-t">${esc(micMessage(err))}</span>`; },
+               ()=>{ out.textContent = "🎧 Listening… say “hello”"; }); });
       on("cloudDel", ()=>askConfirm("Delete your cloud account and everything saved online? Progress on this device stays.", "Delete account", async()=>{ const r = await Cloud.deleteAll(); CS.msg = r.ok ? "" : r.error; showGrownUp(); }));
       on("exp", ()=>{ downloadBackup(); showGrownUp(); });
       on("inst", async()=>{ INSTALL.prompt(); await INSTALL.userChoice; INSTALL = null; showGrownUp(); });

@@ -151,29 +151,18 @@ function heard(alts, key){
   const words = alts.join(" ").replace(/[^a-z\s'-]/g," ").split(/\s+/);
   return words.includes(key) || words.includes(key+"s");
 }
+/* A small read-only note on the Say the Sounds and Reading Rocket maps. Only grown-ups change the mode (grown-up corner, Settings). */
+function micNote(kind){
+  const p = P(), card = $(".card"); if(!card) return;
+  const on = !!SR && p.micMode==="mic", box = document.createElement("div");
+  box.className = "micnote";
+  box.innerHTML = on ? `🎤 The microphone listens to ${kind==="reading"?"your reading":"your sounds"}.` : `👩‍👧 Say it out loud. A grown-up listens and taps the green button.`;
+  card.insertBefore(box, card.children[2] || null);
+}
 function setMicMode(on){ const p = P(); p.micMode = on ? "mic" : "grownup"; saveDB(); }
 MENU.c2 = ()=>{
   levelMenu("c2", Object.values(SOUND_GROUPS).map(l=>l.map(x=>x[0]).join("  ")));
-  const p = P(), card = $(".card"), box = document.createElement("div");
-  box.style.cssText = "background:#fff8d6;border-radius:16px;padding:10px;margin:8px 0";
-  const on = p.micMode==="mic";
-  box.innerHTML = `<b>How are the sounds checked?</b>
-    <div class="row"><button class="opt ${on?"ghost":"on"}" id="modeG">👩‍👧 Grown-up taps “Said it”</button><button class="opt ${on?"on":"ghost"}" id="modeM" ${SR?"":"disabled"}>🎤 Microphone listens</button></div>
-    ${on?`<div><button class="small" id="micTest">🎤 Test microphone</button></div><div id="micOut" style="font-size:18px;min-height:24px"></div>
-    <details style="text-align:left;font-size:16px"><summary>Mic help</summary><ol>
-      <li>Use <b>Chrome</b> or <b>Edge</b> and be online.</li><li>Click <b>Allow</b> when asked for the microphone.</li>
-      <li>If it fails when opened as a file, host the game at a normal web address (for example Netlify Drop).</li>
-      <li>Windows: Settings, Privacy &amp; security, Microphone: allow your browser.</li></ol></details>`:`<div style="font-size:16px">Your child says the sound and the picture word out loud, and you tap the green button when she gets it right.</div>`}`;
-  card.insertBefore(box, card.children[2]);
-  $("#modeG").onclick = ()=>{ setMicMode(false); MENU.c2(); };
-  $("#modeM").onclick = ()=>{ setMicMode(true); MENU.c2(); };
-  const mt = $("#micTest");
-  if(mt) mt.onclick = ()=>{
-    const out = $("#micOut"); out.textContent = "Asking for the microphone… say “hello”";
-    listen(alts=>{ out.innerHTML = `<span class="good-t">✅ It works! I heard: “${esc(alts[0])}”</span>`; },
-           err=>{ out.innerHTML = `<span class="bad-t">${esc(micMessage(err))}</span>`; },
-           ()=>{ out.textContent = "🎧 Listening… say “hello”"; });
-  };
+  micNote("sounds");
 };
 RUN.c2 = group=>{
   const qs = shuffle(SOUND_GROUPS[group]).slice(0, CONFIG.soundsPerRound);
@@ -309,7 +298,7 @@ RUN.c3 = level=>{
 
 /* =============================================================
    CHAPTER 6: DIGRAPH DAILY TEST (revisits every sound learned in Chapter 3)
-   Each day it picks the sounds tested least recently (and any she finds hard),
+   Each day it picks the sounds tested least recently (and any they find hard),
    asks which sound the digraph makes, then spells a few of the words.
    ============================================================= */
 MENU.c6 = ()=>subjectScreen("phonics");
