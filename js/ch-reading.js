@@ -32,7 +32,7 @@ MENU.c8 = ()=>{
   levelMenu("c8", READING.map(l=>l.name));
   const p = P(), card = $(".card"), box = document.createElement("div"), on = p.micMode==="mic";
   box.style.cssText = "background:#fff8d6;border-radius:16px;padding:10px;margin:8px 0";
-  box.innerHTML = `<b>How is her reading checked?</b>
+  box.innerHTML = `<b>How is the reading checked?</b>
     <div class="row"><button class="opt ${on?"ghost":"on"}" id="modeG">👩‍👧 Grown-up taps “Read it”</button><button class="opt ${on?"on":"ghost"}" id="modeM" ${SR?"":"disabled"}>🎤 Microphone listens</button></div>
     ${on?`<div><button class="small" id="micTest">🎤 Test microphone</button></div><div id="micOut" style="font-size:18px;min-height:24px"></div>
       <div style="font-size:16px">Your child reads the sentence out loud. The microphone shows which words it heard in green. A grown-up can always tap “She read it” instead.</div>`:`<div style="font-size:16px">${SR?"A grown-up listens and taps the green button.":"This browser can't listen. Use Chrome or Edge."}</div>`}`;

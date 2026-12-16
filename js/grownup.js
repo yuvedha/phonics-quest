@@ -109,7 +109,7 @@ function reportScreen(){
     <h3>💡 Suggestions for this week</h3>
     <ul class="rtips">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>
     <div class="row noprint"><button class="small ghost" id="rprint">🖨️ Print or save as PDF</button><button class="small" id="rback">⬅ Back to Grown-up corner</button></div>
-  </div>`, ()=>{ $("#rback").onclick = showGrownUp; $("#rprint").onclick = ()=>window.print(); });
+  </div>`, ()=>{ $("#rback").onclick = ()=>showGrownUp(); $("#rprint").onclick = ()=>window.print(); }, {tab:"me"});
 }
 function bindRestore(){
   $("#imp").onclick = ()=>$("#file").click();
@@ -147,44 +147,53 @@ function grownUpAll(){
     bindRestore();
   }, {bare:true});
 }
-function showGrownUp(){
-  const p = P();
-    view(`<div class="card" style="text-align:left"><h2>👩‍👧 Grown-up corner: ${esc(p.name)}</h2>
-    <div style="text-align:center"><button class="ok" id="rep">📊 Progress report &amp; suggestions</button></div>
-    <h3>🎒 School year and levels</h3>
+let guTab = "progress";
+function showGrownUp(tab){
+  if(tab) guTab = tab;
+  const p = P(), on = (id, fn)=>{ const e = $("#"+id); if(e) e.onclick = fn; };
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const tabs = [["progress","📊 Progress"],["levels","🎒 Levels"],["settings","⚙️ Settings"]];
+  let body = "";
+  if(guTab==="progress") body = `
+    <div style="text-align:center"><button class="ok" id="rep">📊 Full progress report &amp; suggestions</button></div>
+    <h3>📋 Strong and weak areas</h3>${areaTable(p, chapterSummaries(p))}`;
+  else if(guTab==="levels") body = `
     <p style="font-size:18px;margin:4px 0">${yearInfo(p.year) ? `${esc(p.name)} is in <b>${yearInfo(p.year).name}</b> (${yearInfo(p.year).stage}, usually age ${yearInfo(p.year).age}). Only levels for this year are shown.` : "No school year set yet."}</p>
     <button class="small ok" id="chYear">🎒 Change school year</button>
     <div class="lvlist">${activeChs(p).map(ch=>CH[ch].daily ? `<div class="lvrow"><span>${CH[ch].icon} ${CH[ch].name}: finished ${(p.c6&&p.c6.count)||0} times</span></div>`
-      : `<div class="lvrow"><span>${CH[ch].icon} ${CH[ch].name}: level <b>${levelPos(p,ch,todayLevel(p,ch))}</b> of ${yearLevels(p,ch).length}</span><button class="small ghost" data-unl="${ch}">🔓 Levels</button></div>`).join("")}</div>
-    <h3>📋 Strong and weak areas</h3>
-    ${areaTable(p, chapterSummaries(p))}
-    <h3>Auto-save file</h3><p style="font-size:18px">${FS.state==="unsupported"?"Not available in this browser. Use Chrome or Edge on the laptop.":FS.state==="ready"?"✅ On. Progress is saved to a file on this computer after every change, so clearing the browser will not lose it.":FS.state==="needs"?"⏸ Paused. Tap the button to turn it back on.":"Not set up yet. Choose a file once (for example in Documents) and progress saves there automatically."}</p>${FS.state==="none"?`<button class="small ok" id="fsPick">💾 Choose auto-save file</button>`:""}${FS.state==="needs"?`<button class="small ok" id="fsOn2">▶ Turn auto-save on</button>`:""}${FS.state==="ready"?`<button class="small ghost" id="fsPick">Change file</button>`:""}
+      : `<div class="lvrow"><span>${CH[ch].icon} ${CH[ch].name}: level <b>${levelPos(p,ch,todayLevel(p,ch))}</b> of ${yearLevels(p,ch).length}</span><button class="small ghost" data-unl="${ch}">🔓 Levels</button></div>`).join("")}</div>`;
+  else body = `
+    ${FS.state==="unsupported" ? "" : `<h3>💾 Auto-save file</h3><p style="font-size:18px">${FS.state==="ready"?"✅ On. Progress is saved to a file on this computer after every change, so clearing the browser will not lose it.":FS.state==="needs"?"⏸ Paused. Tap the button to turn it back on.":"Not set up yet. Choose a file once (for example in Documents) and progress saves there automatically."}</p>${FS.state==="none"?`<button class="small ok" id="fsPick">💾 Choose auto-save file</button>`:""}${FS.state==="needs"?`<button class="small ok" id="fsOn2">▶ Turn auto-save on</button>`:""}${FS.state==="ready"?`<button class="small ghost" id="fsPick">Change file</button>`:""}`}
     ${cloudSection()}
-    <h3>📲 Install as an app</h3><p style="font-size:18px">${INSTALL?"Add Little Explorers Quest to this device so it opens in its own window with its own icon.":"On a computer, use the install icon in the address bar of Chrome or Edge. On an iPad or iPhone, tap Share, then Add to Home Screen."}</p>${INSTALL?`<button class="small ok" id="inst">📲 Install now</button>`:""}
-    <h3>Backup</h3><p style="font-size:18px">Last backup: <b>${p.lastBackup||"never"}</b>. The home screen reminds you each week.</p><h3>Sound checking</h3><p style="font-size:18px">Currently: <b>${p.micMode==="mic"?"microphone listens":"grown-up taps “Said it”"}</b>. Change it on the Say the Sounds map.</p>
+    ${standalone ? "" : `<h3>📲 Install as an app</h3><p style="font-size:18px">${INSTALL?"Add Little Explorers Quest to this device so it opens in its own window with its own icon.":"On a computer, use the install icon in the address bar of Chrome or Edge. On an iPad or iPhone, tap Share, then Add to Home Screen."}</p>${INSTALL?`<button class="small ok" id="inst">📲 Install now</button>`:""}`}
+    <h3>💾 Backup</h3><p style="font-size:18px">Last backup: <b>${p.lastBackup||"never"}</b>. The home screen reminds you each week.</p>
     <div class="row"><button class="small" id="exp">💾 Save a backup file</button><button class="small ghost" id="imp">📂 Restore from backup</button></div>
     <input type="file" id="file" accept=".json" style="display:none">
-    <h3>Players on this device</h3><div class="row" style="justify-content:flex-start">${DB.profiles.map(x=>`<div class="card" style="margin:4px;padding:8px 12px;display:flex;align-items:center;gap:8px">${avatarSVG(x,44)}<b>${esc(x.name)}</b><button class="small alt" data-rm="${x.id}">🗑 Remove</button></div>`).join("")}</div>
-    <h3>Security and privacy</h3><div class="row"><button class="small ghost" id="voiceBtn">🔊 Voice</button><button class="small ghost" id="chpin">🔑 Change grown-up PIN</button><button class="small ghost" id="priv">🔒 Privacy policy</button></div></div>`, ()=>{
-      $("#rep").onclick = reportScreen;
-      $("#chYear").onclick = ()=>changeYearDialog(p);
+    <h3>🔊 Sound checking</h3><p style="font-size:18px">Currently: <b>${p.micMode==="mic"?"microphone listens":"grown-up taps “Said it”"}</b>. Change it on the Say the Sounds map.</p>
+    <h3>👥 Players on this device</h3><div class="row" style="justify-content:flex-start">${DB.profiles.map(x=>`<div class="card" style="margin:4px;padding:8px 12px;display:flex;align-items:center;gap:8px">${avatarSVG(x,44)}<b>${esc(x.name)}</b><button class="small alt" data-rm="${x.id}">🗑 Remove</button></div>`).join("")}</div>
+    <h3>🔒 Security and privacy</h3><div class="row"><button class="small ghost" id="voiceBtn">🔊 Voice</button><button class="small ghost" id="chpin">🔑 Change grown-up PIN</button><button class="small ghost" id="priv">🔒 Privacy policy</button></div>`;
+  view(`<div class="card" style="text-align:left"><h2>👩‍👧 Grown-up corner: ${esc(p.name)}</h2>
+    <div class="gutabs" role="tablist">${tabs.map(([k,n])=>`<button class="opt ${guTab===k?"on":"ghost"}" data-gt="${k}" role="tab" aria-selected="${guTab===k}">${n}</button>`).join("")}</div>
+    ${body}</div>`, ()=>{
+      $$("[data-gt]").forEach(b=>b.onclick=()=>showGrownUp(b.dataset.gt));
+      on("rep", reportScreen);
+      on("chYear", ()=>changeYearDialog(p));
       $$("[data-unl]").forEach(b=>b.onclick=()=>unlockDialog(p, b.dataset.unl));
       removeButtons(()=>{ if(DB.current) showGrownUp(); else profilesScreen(); });
-      $("#voiceBtn").onclick = voiceDialog;
-      $("#chpin").onclick = ()=>setPinDialog("Change grown-up PIN", showGrownUp);
-      $("#priv").onclick = ()=>openExternal(new URL("privacy.html", location.href).href);
-      const cd = $("#cloudDel"); if(cd) cd.onclick = ()=>askConfirm("Delete your cloud account and everything saved online? Progress on this device stays.", "Delete account", async()=>{ const r = await Cloud.deleteAll(); if(!r.ok){ CS.msg = r.error; } else { CS.msg = ""; } showGrownUp(); });
-      $("#exp").onclick = ()=>{ downloadBackup(); showGrownUp(); };
-      const ins = $("#inst"); if(ins) ins.onclick = async()=>{ INSTALL.prompt(); await INSTALL.userChoice; INSTALL = null; showGrownUp(); };
-      const ci = $("#cloudIn"); if(ci) ci.onclick = ()=>cloudSignInScreen();
+      on("voiceBtn", voiceDialog);
+      on("chpin", ()=>setPinDialog("Change grown-up PIN", showGrownUp));
+      on("priv", ()=>openExternal(new URL("privacy.html", location.href).href));
+      on("cloudDel", ()=>askConfirm("Delete your cloud account and everything saved online? Progress on this device stays.", "Delete account", async()=>{ const r = await Cloud.deleteAll(); CS.msg = r.ok ? "" : r.error; showGrownUp(); }));
+      on("exp", ()=>{ downloadBackup(); showGrownUp(); });
+      on("inst", async()=>{ INSTALL.prompt(); await INSTALL.userChoice; INSTALL = null; showGrownUp(); });
+      on("cloudIn", ()=>cloudSignInScreen());
       const cn = $("#cloudNow"); if(cn) cn.onclick = async()=>{ cn.disabled = true; await cloudSync(); showGrownUp(); };
-      const co = $("#cloudOut"); if(co) co.onclick = async()=>{ await Cloud.signOut(); showGrownUp(); };
-      const fp = $("#fsPick"); if(fp) fp.onclick = async()=>{ await fsPick(); showGrownUp(); };
-      const f2 = $("#fsOn2"); if(f2) f2.onclick = async()=>{ await fsAllow(); showGrownUp(); };
-      bindRestore();
-    });
+      on("cloudOut", async()=>{ await Cloud.signOut(); showGrownUp(); });
+      on("fsPick", async()=>{ await fsPick(); showGrownUp(); });
+      on("fsOn2", async()=>{ await fsAllow(); showGrownUp(); });
+      if($("#imp")) bindRestore();
+    }, {tab:"me"});
 }
-
 
 /* ---- school year and level controls for grown-ups ---- */
 function changeYearDialog(p){

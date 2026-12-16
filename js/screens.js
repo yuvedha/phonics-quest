@@ -121,20 +121,30 @@ function subjectScreen(id){
   backTo = home;
   view(`<div class="card"><h2 style="margin-bottom:2px">${sj.icon} ${sjName(p, sj)}</h2>
     <p style="font-size:18px;margin:4px 0 12px">Tap a picture to open its quest map. Finish at least one level today!</p>
-    <div class="subtiles">${subjectChs(p, sj).map(ch=>{
-      const lv = todayLevel(p,ch), done = d.chapters.includes(ch), st = p.done[ch][lv]||0, locked = ch==="c6" && !c6Ready(p);
-      const line = locked ? "Finish a Digraph Lesson first" : CH[ch].daily ? "A new test every day" : `Level ${levelPos(p,ch,lv)} of ${yearLevels(p,ch).length}`;
-      return `<button class="subtile ${done?"done":""} ${locked?"locked":""}" data-ch="${ch}" aria-label="${esc(CH[ch].name)}${locked?", locked":""}">
-        <span class="ti" style="background:linear-gradient(160deg,${themeFor(ch).sky[0]},${themeFor(ch).sky[1]})">${CH[ch].icon}${done?`<span class="tdone">✅</span>`:""}${locked?`<span class="tdone">🔒</span>`:""}</span>
-        <span class="tn">${CH[ch].name}</span><span class="tl">${line}</span>${!locked && !CH[ch].daily ? starRow(st,16) : ""}</button>`;
-    }).join("")}</div></div>`, ()=>{
-    $$("[data-ch]").forEach(b=>b.onclick=()=>{
-      const ch = b.dataset.ch;
-      if(ch==="c6" && !c6Ready(p)) return showModal(`<h2>🔒 ${CH.c6.name}</h2><p style="font-size:18px">Finish a Digraph Lesson (Chapter 3) to unlock the daily test.</p><button class="ok" id="mClose">OK</button>`, m=>{ m.onclick = e=>{ if(e.target===m) closeModal(); }; $("#mClose").onclick = closeModal; });
-      if(CH[ch].daily){ backTo = ()=>subjectScreen(sj.id); return RUN[ch](1); }
-      MENU[ch]();
-    });
-  });
+    <div class="subtiles">${subjectChs(p, sj).map(ch=>subTile(p, ch, d)).join("")}</div></div>`, ()=>{
+    $$("[data-ch]").forEach(b=>b.onclick=()=>openSubtopic(b.dataset.ch, ()=>subjectScreen(sj.id)));
+  }, {tab:"learn"});
+}
+/* the subtopic picture tile, used on subject pages and the Learn tab */
+function subTile(p, ch, d){
+  const lv = todayLevel(p,ch), done = d.chapters.includes(ch), st = p.done[ch][lv]||0, locked = ch==="c6" && !c6Ready(p);
+  const line = locked ? "Finish a Digraph Lesson first" : CH[ch].daily ? "A new test every day" : `Level ${levelPos(p,ch,lv)} of ${yearLevels(p,ch).length}`;
+  return `<button class="subtile ${done?"done":""} ${locked?"locked":""}" data-ch="${ch}" aria-label="${esc(CH[ch].name)}${locked?", locked":""}">
+    <span class="ti" style="background:linear-gradient(160deg,${themeFor(ch).sky[0]},${themeFor(ch).sky[1]})">${CH[ch].icon}${done?`<span class="tdone">✅</span>`:""}${locked?`<span class="tdone">🔒</span>`:""}</span>
+    <span class="tn">${CH[ch].name}</span><span class="tl">${line}</span>${!locked && !CH[ch].daily ? starRow(st,16) : ""}</button>`;
+}
+function openSubtopic(ch, back){
+  const p = P();
+  if(ch==="c6" && !c6Ready(p)) return showModal(`<h2>🔒 ${CH.c6.name}</h2><p style="font-size:18px">Finish a Digraph Lesson to unlock the daily test.</p><button class="ok" id="mClose">OK</button>`, m=>{ m.onclick = e=>{ if(e.target===m) closeModal(); }; $("#mClose").onclick = closeModal; });
+  delete ISLE_SEL[ch];
+  if(CH[ch].daily){ backTo = back; return RUN[ch](1); }
+  MENU[ch]();
+}
+/* where to carry on: the subtopic played most recently (for this school year), else the first one */
+function continueCh(p){
+  const act = activeChs(p).filter(ch=>!CH[ch].daily), log = p.log || [];
+  for(let i=log.length-1;i>=0;i--) if(act.includes(log[i].ch)) return log[i].ch;
+  return act[0];
 }
 function home(){
   backTo = null;
@@ -143,31 +153,58 @@ function home(){
   if(!p.year || (p.yearAt||0) < thisYear()) return askYear(p, home);
   const d = dailyNow(p), goalDone = d.count >= 1;
   const streak = (p.streak.last===todayStr() || p.streak.last===yesterdayStr()) ? p.streak.n : 0;
-  const nextItem = ITEMS.filter(i=>!p.owned.includes(i.id) && i.cost>0).sort((a,b)=>a.cost-b.cost)[0];
+  const cc = continueCh(p), clv = cc ? todayLevel(p, cc) : 0, started = (p.log||[]).length > 0;
   view(`
     ${FS.state==="needs"?`<div class="card" style="background:#fff8d6"><b>💾 Auto-save is paused.</b> Tap to turn it back on so progress is saved to your file.<div><button class="ok small" id="fsOn">Turn auto-save on</button></div></div>`:""}
     ${needBackup(p)?`<div class="card" style="background:#fff8d6"><b>💾 Time to save a backup of ${esc(p.name)}'s progress!</b> It only takes a moment.<div><button class="ok small" id="bk">Back up now</button><button class="small ghost" id="bklater">Remind me in 2 days</button></div></div>`:""}
-    <div class="homegrid"><div class="card homeav">
-      <div id="av" style="cursor:pointer">${avatarSVG(p,270,moodNow)}</div>
-      <h1>Hi ${esc(p.name)}!</h1>
-      <div>${streak?`<span class="pill">🔥 ${streak} day${streak>1?"s":""} in a row</span>`:""}<span class="pill">${goalDone?"✅ Today's goal done!":"🎯 Goal: finish 1 level today"}</span></div>
-      ${nextItem?`<p style="font-size:18px;margin:8px 0 4px">Saving up for <b>${nextItem.icon} ${nextItem.name}</b>: ${Math.max(0,nextItem.cost-p.points)} ⭐ to go</p>
-        <div class="bar" style="max-width:360px;margin:0 auto"><div style="width:${Math.min(100,p.points/nextItem.cost*100)}%"></div></div>`:`<p>You own everything! 🏆</p>`}
-      <button class="ok" id="closet">👗 My Avatar &amp; Shop</button>
+    <div class="homegrid"><div>
+      <div class="card hhead"><div class="hav" id="av">${avatarSVG(p,120,moodNow)}</div>
+        <div class="htxt"><h1>Hi ${esc(p.name)}!</h1>
+        <div>${streak?`<span class="pill">🔥 ${streak} day${streak>1?"s":""} in a row</span>`:""}<span class="pill">${goalDone?"✅ Today's goal done!":"🎯 Goal: finish 1 level today"}</span></div></div></div>
+      ${cc?`<button class="card cont" id="cont" style="--c1:${themeFor(cc).sky[0]};--c2:${themeFor(cc).sky[1]}">
+        <span class="cic">${CH[cc].icon}</span><span class="ctx"><small>${started?"Carry on where you left off":"Start your first quest"}</small><b>${CH[cc].name}</b><span>Level ${levelPos(p,cc,clv)} · 🗺️ ${themeFor(cc).name}</span></span><span class="cgo">▶</span></button>`:""}
     </div>
     <div class="card"><h2>🗓️ Today's Quest</h2>
-      <p style="margin-top:0;font-size:18px">Finish at least one level today. Do more for bonus stars!</p>
-      <div class="row">${subjectsFor(p).map(sj=>{ const act = sj.chs.filter(c=>activeChs(p).includes(c)), dn = act.filter(c=>d.chapters.includes(c)).length;
+      <p style="margin-top:0;font-size:18px">Pick a subject. Finish at least one level today!</p>
+      <div class="subjgrid">${subjectsFor(p).map(sj=>{ const act = sj.chs.filter(c=>activeChs(p).includes(c)), dn = act.filter(c=>d.chapters.includes(c)).length;
         return `<button class="subj ${dn&&dn===act.length?"alldone":""}" data-subj="${sj.id}"><span class="si">${sj.icon}</span><span class="sn">${sjName(p, sj)}</span><span class="ss">${dn} of ${act.length} done today ${dn===act.length&&act.length?"✅":""}</span></button>`; }).join("")}</div>
-    </div></div>
-    
-  `, ()=>{
-    $("#closet").onclick = $("#av").onclick = closet;
+    </div></div>`, ()=>{
+    $("#av").onclick = meScreen;
+    const c = $("#cont"); if(c) c.onclick = ()=>{ backTo = ()=>MENU[cc](); RUN[cc](clv); };
     $$("[data-subj]").forEach(b=>b.onclick=()=>subjectScreen(b.dataset.subj));
     const fo = $("#fsOn"); if(fo) fo.onclick = async()=>{ await fsAllow(); home(); };
     const bk = $("#bk"); if(bk) bk.onclick = ()=>{ askPin("Save a backup", ()=>{ downloadBackup(); home(); }); };
     const bl = $("#bklater"); if(bl) bl.onclick = ()=>{ p.snoozeUntil = addDaysStr(2); saveDB(); home(); };
-  });
+  }, {tab:"home"});
+}
+/* Learn tab: every subject and its subtopics on one page */
+function learnScreen(){
+  backTo = null;
+  const p = P(); if(!p) return profilesScreen();
+  const d = dailyNow(p);
+  view(subjectsFor(p).map(sj=>`<div class="card"><h2 style="margin:0 0 8px;text-align:left">${sj.icon} ${sjName(p, sj)}</h2>
+      <div class="subtiles mini">${subjectChs(p, sj).map(ch=>subTile(p, ch, d)).join("")}</div></div>`).join(""), ()=>{
+    $$("[data-ch]").forEach(b=>b.onclick=()=>openSubtopic(b.dataset.ch, learnScreen));
+  }, {tab:"learn"});
+}
+/* Me tab: my avatar, my progress, switch player and the grown-up corner */
+function meScreen(){
+  backTo = null;
+  const p = P(); if(!p) return profilesScreen();
+  const streak = (p.streak.last===todayStr() || p.streak.last===yesterdayStr()) ? p.streak.n : 0;
+  const nextItem = ITEMS.filter(i=>!p.owned.includes(i.id) && i.cost>0).sort((a,b)=>a.cost-b.cost)[0];
+  const lv = activeChs(p).reduce((a,ch)=>a + yearLevels(p,ch).filter(k=>(p.done[ch][k]||0)>=1).length, 0), yi = yearInfo(p.year);
+  view(`<div class="card"><div id="meav" style="cursor:pointer">${avatarSVG(p,200,moodNow)}</div>
+      <h1 style="margin:4px 0">${esc(p.name)}</h1>${yi?`<div class="pill">🎒 ${yi.name}</div>`:""}
+      <div class="row rtiles"><div class="rt"><div class="rn">⭐ ${p.points}</div><div>stars</div></div><div class="rt"><div class="rn">🔥 ${streak}</div><div>day streak</div></div><div class="rt"><div class="rn">✅ ${lv}</div><div>levels done</div></div></div>
+      ${nextItem?`<p style="font-size:18px;margin:8px 0 4px">Saving up for <b>${nextItem.icon} ${nextItem.name}</b>: ${Math.max(0,nextItem.cost-p.points)} ⭐ to go</p>
+        <div class="bar" style="max-width:360px;margin:0 auto"><div style="width:${Math.min(100,p.points/nextItem.cost*100)}%"></div></div>`:`<p>You own everything! 🏆</p>`}
+      <button class="ok" id="meShop">👗 My Avatar &amp; Shop</button></div>
+    <div class="card"><div class="row"><button class="ghost" id="meSwitch">👥 Switch player</button><button class="ghost" id="meGrown">👩‍👧 Grown-up corner</button></div></div>`, ()=>{
+    $("#meav").onclick = $("#meShop").onclick = closet;
+    $("#meSwitch").onclick = ()=>{ backTo = null; profilesScreen(); };
+    $("#meGrown").onclick = grownUp;
+  }, {tab:"me"});
 }
 
 /* =============================================================
@@ -208,7 +245,7 @@ function closet(){
       if(p.equipped[it.slot]===it.id){ if(!req) delete p.equipped[it.slot]; } else p.equipped[it.slot]=it.id;
       saveDB(); applyTheme(); keep(closet);
     });
-  });
+  }, {tab:"avatar"});
 }
 
 /* =============================================================

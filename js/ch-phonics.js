@@ -163,7 +163,7 @@ MENU.c2 = ()=>{
     <details style="text-align:left;font-size:16px"><summary>Mic help</summary><ol>
       <li>Use <b>Chrome</b> or <b>Edge</b> and be online.</li><li>Click <b>Allow</b> when asked for the microphone.</li>
       <li>If it fails when opened as a file, host the game at a normal web address (for example Netlify Drop).</li>
-      <li>Windows: Settings, Privacy &amp; security, Microphone: allow your browser.</li></ol></details>`:`<div style="font-size:16px">She says the sound and the picture word out loud, and you tap the green button when she gets it right.</div>`}`;
+      <li>Windows: Settings, Privacy &amp; security, Microphone: allow your browser.</li></ol></details>`:`<div style="font-size:16px">Your child says the sound and the picture word out loud, and you tap the green button when she gets it right.</div>`}`;
   card.insertBefore(box, card.children[2]);
   $("#modeG").onclick = ()=>{ setMicMode(false); MENU.c2(); };
   $("#modeM").onclick = ()=>{ setMicMode(true); MENU.c2(); };
