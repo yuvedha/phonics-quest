@@ -102,3 +102,35 @@ input.pin{font-family:inherit;font-size:28px;text-align:center;width:80%;max-wid
 .qring{transform-box:fill-box;transform-origin:center;animation:qpulse 1.4s ease-in-out infinite}
 @keyframes qpulse{50%{transform:scale(1.14);opacity:.4}}
 .starrow{color:#ffc300;letter-spacing:2px;text-shadow:0 2px 0 #b8860b55;white-space:nowrap}.starrow .off{color:#0000001f;text-shadow:none}
+/* quest map motion: slow and small on purpose, so it never pulls attention from learning */
+.qd,.qpop{transform-box:fill-box;transform-origin:center}
+.qd-float{animation:qfloat 12s ease-in-out infinite}
+.qd-sway{animation:qsway 12s ease-in-out infinite}
+.qd-drift{animation:qdrift 16s ease-in-out infinite alternate}
+.qd-twinkle{animation:qtwinkle 10s ease-in-out infinite}
+@keyframes qfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes qsway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes qdrift{from{transform:translate(0,0)}to{transform:translate(14px,-4px)}}
+@keyframes qtwinkle{0%,100%{opacity:.95}50%{opacity:.45}}
+.qpop{opacity:0;animation:qpop 14s ease-in-out infinite}
+@keyframes qpop{0%{opacity:0;transform:scale(.6)}12%{opacity:.6;transform:scale(1)}40%{opacity:.6;transform:translateY(-6px)}55%,100%{opacity:0;transform:translateY(-10px) scale(.9)}}
+@media (prefers-reduced-motion:reduce){.qd,.qpop,.qring{animation:none!important}.qpop{opacity:.45}.qtrav{display:none}}
+/* subject page: one picture tile per subtopic */
+.subtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.subtile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px 14px;border-radius:24px;border:4px solid #c9b8ff;background:#fff;font-family:inherit;color:inherit;cursor:pointer;box-shadow:0 5px 0 #c9b8ff;transition:transform .15s}
+.subtile:hover,.subtile:focus-visible{transform:translateY(-3px)}
+.subtile .ti{position:relative;display:flex;align-items:center;justify-content:center;width:112px;height:112px;border-radius:28px;font-size:64px;line-height:1;box-shadow:inset 0 -6px 0 #0000001a}
+.subtile .tdone{position:absolute;right:-8px;top:-8px;font-size:28px}
+.subtile .tn{font-size:19px;font-weight:900;line-height:1.15}.subtile .tl{font-size:15px}
+.subtile.done{border-color:#7bd88f;box-shadow:0 5px 0 #7bd88f}
+.subtile.locked .ti{filter:grayscale(.8);opacity:.7}
+/* laptops, desktop browsers and tablets held sideways: use the width */
+@media (min-width:1000px){
+  #app{max-width:1280px;padding:16px 24px}
+  .homegrid{display:grid;grid-template-columns:minmax(340px,420px) 1fr;gap:18px;align-items:start}
+  .homegrid>.card{margin-bottom:0}
+  .homegrid .homeav{position:sticky;top:12px}
+  .subtiles{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+  .subtile .ti{width:132px;height:132px;font-size:76px}
+}
+.qmap.wide{max-width:none}

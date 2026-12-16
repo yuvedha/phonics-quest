@@ -76,17 +76,21 @@ const subjectOf = ch => (SUBJECTS.find(sj=>sj.chs.includes(ch))||SUBJECTS[0]).id
 function subjectScreen(id){
   const p = P(), sj = SUBJECTS.find(x=>x.id===id) || SUBJECTS[0], d = dailyNow(p);
   backTo = home;
-  view(`<div class="card" style="text-align:left"><h2 style="text-align:center">${sj.icon} ${sj.name}</h2>
-    <p style="text-align:center;font-size:18px;margin-top:0">Pick a chapter. Finish at least one level today!</p>
-    ${sj.chs.map(ch=>{
-      const lv = todayLevel(p,ch), done = d.chapters.includes(ch), st = p.done[ch][lv]||0;
-      if(ch==="c6" && !c6Ready(p)) return `<div class="card ch" style="margin:8px 0;padding:12px;opacity:.7"><div><h3>${CH[ch].icon} ${CH[ch].name} 🔒</h3><div style="font-size:16px">Finish a Digraph Lesson (Chapter 3) to unlock the daily test.</div></div></div>`;
-      return `<div class="card ch ${done?"":"today"}" style="margin:8px 0;padding:12px"><div><h3>${CH[ch].icon} ${CH[ch].name} ${done?"✅":""}</h3>
-        <div style="font-size:16px">${CH[ch].about}</div><div style="font-size:18px"><b>${CH[ch].daily?"Today's test":"Today: Level "+lv}</b> ${st?starRow(st,18):""}</div></div>
-        <div style="text-align:center"><button class="ok" data-play="${ch}">${done?"Again":"Play"} ▶</button>${CH[ch].daily?"":`<br><button class="small ghost" data-menu="${ch}">🗺️ Map</button>`}</div></div>`;
-    }).join("")}</div>`, ()=>{
-    $$("[data-play]").forEach(b=>b.onclick=()=>{ const ch = b.dataset.play; backTo = ()=>MENU[ch](); RUN[ch](todayLevel(p,ch)); });
-    $$("[data-menu]").forEach(b=>b.onclick=()=>MENU[b.dataset.menu]());
+  view(`<div class="card"><h2 style="margin-bottom:2px">${sj.icon} ${sj.name}</h2>
+    <p style="font-size:18px;margin:4px 0 12px">Tap a picture to open its quest map. Finish at least one level today!</p>
+    <div class="subtiles">${sj.chs.map(ch=>{
+      const lv = todayLevel(p,ch), done = d.chapters.includes(ch), st = p.done[ch][lv]||0, locked = ch==="c6" && !c6Ready(p);
+      const line = locked ? "Finish a Digraph Lesson first" : CH[ch].daily ? "A new test every day" : `Level ${lv} of ${CH[ch].max}`;
+      return `<button class="subtile ${done?"done":""} ${locked?"locked":""}" data-ch="${ch}" aria-label="${esc(CH[ch].name)}${locked?", locked":""}">
+        <span class="ti" style="background:linear-gradient(160deg,${themeFor(ch).sky[0]},${themeFor(ch).sky[1]})">${CH[ch].icon}${done?`<span class="tdone">✅</span>`:""}${locked?`<span class="tdone">🔒</span>`:""}</span>
+        <span class="tn">${CH[ch].name}</span><span class="tl">${line}</span>${!locked && !CH[ch].daily ? starRow(st,16) : ""}</button>`;
+    }).join("")}</div></div>`, ()=>{
+    $$("[data-ch]").forEach(b=>b.onclick=()=>{
+      const ch = b.dataset.ch;
+      if(ch==="c6" && !c6Ready(p)) return showModal(`<h2>🔒 ${CH.c6.name}</h2><p style="font-size:18px">Finish a Digraph Lesson (Chapter 3) to unlock the daily test.</p><button class="ok" id="mClose">OK</button>`, m=>{ m.onclick = e=>{ if(e.target===m) closeModal(); }; $("#mClose").onclick = closeModal; });
+      if(CH[ch].daily){ backTo = ()=>subjectScreen(sj.id); return RUN[ch](1); }
+      MENU[ch]();
+    });
   });
 }
 function home(){
@@ -99,7 +103,7 @@ function home(){
   view(`
     ${FS.state==="needs"?`<div class="card" style="background:#fff8d6"><b>💾 Auto-save is paused.</b> Tap to turn it back on so progress is saved to your file.<div><button class="ok small" id="fsOn">Turn auto-save on</button></div></div>`:""}
     ${needBackup(p)?`<div class="card" style="background:#fff8d6"><b>💾 Time to save a backup of ${esc(p.name)}'s progress!</b> It only takes a moment.<div><button class="ok small" id="bk">Back up now</button><button class="small ghost" id="bklater">Remind me in 2 days</button></div></div>`:""}
-    <div class="card">
+    <div class="homegrid"><div class="card homeav">
       <div id="av" style="cursor:pointer">${avatarSVG(p,270,moodNow)}</div>
       <h1>Hi ${esc(p.name)}!</h1>
       <div>${streak?`<span class="pill">🔥 ${streak} day${streak>1?"s":""} in a row</span>`:""}<span class="pill">${goalDone?"✅ Today's goal done!":"🎯 Goal: finish 1 level today"}</span></div>
@@ -111,7 +115,7 @@ function home(){
       <p style="margin-top:0;font-size:18px">Finish at least one level today. Do more for bonus stars!</p>
       <div class="row">${SUBJECTS.map(sj=>{ const act = sj.chs.filter(c=>activeChs(p).includes(c)), dn = act.filter(c=>d.chapters.includes(c)).length;
         return `<button class="subj ${dn&&dn===act.length?"alldone":""}" data-subj="${sj.id}"><span class="si">${sj.icon}</span><span class="sn">${sj.name}</span><span class="ss">${dn} of ${act.length} done today ${dn===act.length&&act.length?"✅":""}</span></button>`; }).join("")}</div>
-    </div>
+    </div></div>
     
   `, ()=>{
     $("#closet").onclick = $("#av").onclick = closet;
