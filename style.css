@@ -151,3 +151,19 @@ input.pin{font-family:inherit;font-size:28px;text-align:center;width:80%;max-wid
 .ttable{margin:6px auto;border-collapse:collapse;font-size:20px;background:#fff;border-radius:12px;overflow:hidden}
 .ttable th,.ttable td{padding:6px 14px;border-bottom:2px solid #ead9ff;text-align:left}
 .ttable th{background:#f3ecff}
+
+/* strong and weak areas table (grown-ups) */
+.atwrap{overflow-x:auto;margin:6px 0 10px}
+.atable{width:100%;border-collapse:collapse;font-size:16px;background:#fff;border-radius:14px;overflow:hidden}
+.atable th{background:#3b2a5a;color:#fff;text-align:left;padding:8px 10px;font-size:15px}
+.atable td{padding:8px 10px;border-bottom:1px solid #eee3ff;vertical-align:top;line-height:1.35}
+.atable td:first-child{width:28%}
+.atable td:nth-child(2){width:24%;white-space:nowrap}
+.atable tr.good td:first-child{border-left:5px solid #2fb380}
+.atable tr.work td:first-child{border-left:5px solid #ff922b}
+.atable tr.agroup td{font-weight:800;font-size:17px;padding:10px}
+.atable tr.agroup.good td{background:#e6f9ef;color:#1b6b45}
+.atable tr.agroup.work td{background:#fff1e3;color:#a6520a}
+.atable td.anone{color:#6b5b8a;font-style:italic}
+@media (max-width:520px){ .atable td:nth-child(2){white-space:normal} .atable{font-size:15px} }
+@media print{ .atable th{background:#ddd;color:#000} }

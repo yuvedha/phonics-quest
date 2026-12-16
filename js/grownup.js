@@ -3,7 +3,7 @@
    ============================================================= */
 function grownUp(){ askPin("Grown-up corner", showGrownUp); }
 function cloudSection(){
-  if(typeof Cloud==="undefined" || !Cloud.on) return `<h3>☁️ Cloud sync</h3><p style="font-size:18px">Not turned on. It would let progress follow her to other devices. See SETUP-CLOUD.md in the project to switch it on.</p>`;
+  if(typeof Cloud==="undefined" || !Cloud.on) return `<h3>☁️ Cloud sync</h3><p style="font-size:18px">Not turned on. It would let progress follow each player to other devices. See SETUP-CLOUD.md in the project to switch it on.</p>`;
   if(!Cloud.user()) return `<h3>☁️ Cloud sync</h3><p style="font-size:18px">Not signed in.</p><button class="small ok" id="cloudIn">Sign in or create account</button>`;
   return `<h3>☁️ Cloud sync</h3><p style="font-size:18px">✅ Signed in as <b>${esc(Cloud.email())}</b>. ${CS.last?"Last synced "+new Date(CS.last).toLocaleTimeString():"Not synced yet this visit."}${CS.msg?`<br><span style="color:#c2233f">${esc(CS.msg)}</span>`:""}</p><button class="small ok" id="cloudNow">🔄 Sync now</button><button class="small ghost" id="cloudOut">Sign out</button><button class="small alt" id="cloudDel">Delete my cloud account</button>`;
 }
@@ -23,15 +23,10 @@ function statLabel(k){
   if(/^[wdpx]:/.test(k)) return k.slice(2);
   const a = k.split(":"); return "sound “"+a[1]+"” ("+a[2]+")";
 }
-function reportScreen(){
-  const p = P(), today = todayStr();
+/* how each chapter (for this player's school year) is going */
+function chapterSummaries(p){
   const log = p.log || [];
-  const days = [...new Set(log.map(x=>x.d))];
-  const last7 = [...Array(7)].map((_,i)=>{ const d = addDaysStr(i-6), n = log.filter(x=>x.d===d).length; return {d, n, lab:new Date(d+"T12:00:00").toLocaleDateString(undefined,{weekday:"short"})}; });
-  const maxN = Math.max(3, ...last7.map(x=>x.n));
-  const streak = (p.streak.last===today || p.streak.last===yesterdayStr()) ? p.streak.n : 0;
-  // chapter summaries
-  const chs = activeChs(p).map(ch=>{
+  return activeChs(p).map(ch=>{
     const YL = yearLevels(p, ch), d = p.done[ch]||{}, lvls = YL.filter(k=>d[k]>0), n = lvls.length;
     const avg = n ? lvls.reduce((a,k)=>a+d[k],0)/n : 0;
     const recent = log.filter(x=>x.ch===ch).slice(-6), ravg = recent.length ? recent.reduce((a,x)=>a+x.st,0)/recent.length : 0;
@@ -41,30 +36,56 @@ function reportScreen(){
     const cur = todayLevel(p, ch), more = YL.indexOf(cur) < YL.length-1, stuck = !daily && more && (d[cur]||0) === 1 ? levelPos(p, ch, cur) : 0;
     return {ch, n, avg, ravg, daily, played, tag, txt, stuck, more, max: YL.length, pct: daily ? 0 : Math.round(n/YL.length*100)};
   });
-  // weak and strong items
-  const items = Object.entries(p.stats).map(([k,v])=>({k, ...v}));
-  const weak = items.filter(r=>r.miss>r.ok || r.miss>=2).sort((a,b)=>(b.miss-b.ok)-(a.miss-a.ok)).slice(0,12);
-  const mastered = items.filter(r=>r.ok>=2 && r.ok>=r.miss*2).length;
-  const weakWords = weak.filter(r=>/^[wxpd]:/.test(r.k)), weakSounds = weak.filter(r=>/^s:/.test(r.k)||(!/^[wxpdmtkgy]:/.test(r.k))), weakMaths = weak.filter(r=>/^[mn]:/.test(r.k));
+}
+/* what a grown-up can do to help with one skill */
+function skillTip(k){
+  if(/^[wxpd]:/.test(k)) return "Look, say, cover, write, check: write it three times on paper, then spell it out loud.";
+  if(/^n:/.test(k)) return "Say the table out loud together (in the car is great), then replay the Times Tables level.";
+  if(/^m:/.test(k)) return "Use real things at home, like coins, Lego or slices of toast, then replay the maths level.";
+  if(/^e:/.test(k)) return "Read the tip page again, then spot examples together in a favourite book.";
+  if(/^t:/.test(k)) return "Read clocks and timetables together during the day: “What time will we get there?”";
+  if(/^y:/.test(k)) return "Read the “Let's learn first” pages together and try a small experiment or look outside.";
+  if(/^[kga]:/.test(k)) return "Talk about it together, look it up on a map or in a book, then replay the level.";
+  return "Say the sound together, then replay Say the Sounds or the matching Digraph Lesson.";
+}
+const areaName = k => (/^[wxpd]:/.test(k) ? "Spelling: " : "") + statLabel(k);
+/* the strong and weak areas table, used in the report and the grown-up corner */
+function areaTable(p, chs){
+  const N = esc(p.name), items = Object.entries(p.stats||{}).map(([k,v])=>({k, ok:v.ok||0, miss:v.miss||0}));
+  const weak = items.filter(r=>r.miss>r.ok || r.miss>=2).sort((a,b)=>(b.miss-b.ok)-(a.miss-a.ok)).slice(0,8);
+  const good = items.filter(r=>r.ok>=3 && r.ok>=r.miss*3).sort((a,b)=>b.ok-a.ok).slice(0,4);
+  const row = (area, how, todo, cls)=>`<tr class="${cls||""}"><td>${area}</td><td>${how}</td><td>${todo}</td></tr>`;
+  const strongRows = chs.filter(c=>c.tag==="strong").map(c=>row(`${CH[c.ch].icon} <b>${CH[c.ch].name}</b>`, `🌟 Doing great${c.daily?"":` · ${c.avg.toFixed(1)} ⭐ average`}`,
+      c.daily ? "Keep doing the daily test to remember every sound." : c.more ? `Let ${N} keep moving up, or try two levels a day.` : `Every level for this year is done! Replay for 5 stars, or try a new subtopic.`, "good"))
+    .concat(good.map(r=>row(esc(areaName(r.k)), `✅ Right ${r.ok} time${r.ok===1?"":"s"}`, "Mastered. Praise it and move on to harder ones.", "good")));
+  const weakRows = chs.filter(c=>c.tag==="work").map(c=>row(`${CH[c.ch].icon} <b>${CH[c.ch].name}</b>`, `🎯 Needs practice · ${c.avg.toFixed(1)} ⭐ average`,
+      c.stuck ? `Level ${c.stuck} only got 1 star, so the next level is locked. Play it together and talk through the tricky bits.` : `Replay the level ${N} is on. Short, frequent practice works better than long sessions.`, "work"))
+    .concat(weak.map(r=>row(esc(areaName(r.k)), `❌ Missed ${r.miss} · ✅ right ${r.ok}`, skillTip(r.k), "work")));
+  const none = msg=>`<tr><td colspan="3" class="anone">${msg}</td></tr>`;
+  return `<div class="atwrap"><table class="atable"><thead><tr><th>Area</th><th>How it's going</th><th>What to do</th></tr></thead><tbody>
+    <tr class="agroup good"><td colspan="3">🌟 Strong areas</td></tr>${strongRows.join("") || none(`Strengths will show up as ${N} plays more.`)}
+    <tr class="agroup work"><td colspan="3">🎯 Areas to work on</td></tr>${weakRows.join("") || none("Nothing is standing out yet. Great start!")}
+  </tbody></table></div>`;
+}
+function reportScreen(){
+  const p = P(), today = todayStr(), N = esc(p.name);
+  const log = p.log || [];
+  const days = [...new Set(log.map(x=>x.d))];
+  const last7 = [...Array(7)].map((_,i)=>{ const d = addDaysStr(i-6), n = log.filter(x=>x.d===d).length; return {d, n, lab:new Date(d+"T12:00:00").toLocaleDateString(undefined,{weekday:"short"})}; });
+  const maxN = Math.max(3, ...last7.map(x=>x.n));
+  const streak = (p.streak.last===today || p.streak.last===yesterdayStr()) ? p.streak.n : 0;
+  const chs = chapterSummaries(p);
   // suggestions
   const tips = [];
   const lastDay = days.length ? days[days.length-1] : "";
   const gap = lastDay ? Math.round((new Date(today)-new Date(lastDay))/864e5) : null;
-  if(!log.length) tips.push("📅 Start with one level a day. The report fills in as she plays.");
-  else if(gap>=2) tips.push(`📅 She last played ${gap} days ago. Even one short level a day keeps the habit going and her streak alive.`);
-  else if(gap===1) tips.push("📅 One level today keeps her streak going.");
-  chs.filter(c=>c.tag==="work" && !c.stuck).forEach(c=>tips.push(`🎯 ${CH[c.ch].icon} <b>${CH[c.ch].name}</b>: replay the level she's on to earn more stars. Short, repeated practice works better than long sessions.`));
-  chs.filter(c=>c.stuck).forEach(c=>tips.push(`🔓 ${CH[c.ch].icon} <b>${CH[c.ch].name}</b>: Level ${c.stuck} only got 1 star, so the next level is still locked. Do it with her and talk through the tricky bits.`));
-  if(weakWords.length) tips.push(`✏️ Practise these words together on paper or out loud: <b>${weakWords.slice(0,6).map(r=>esc(statLabel(r.k))).join(", ")}</b>. Look, say, cover, write, check.`);
-  if(weakSounds.length) tips.push(`🔊 Sounds to revisit: <b>${weakSounds.slice(0,5).map(r=>esc(statLabel(r.k))).join(", ")}</b>. Replay the Say the Sounds chapter or the matching Digraph Lesson.`);
-  if(weakMaths.length) tips.push(`🔢 Maths to revisit: <b>${weakMaths.slice(0,4).map(r=>esc(statLabel(r.k).replace("Maths: ",""))).join(", ")}</b>. Use real things at home, like counting toast or coins.`);
-  const weakGK = weak.filter(r=>/^[tkgyae]:/.test(r.k));
-  if(weakGK.length) tips.push(`🌍 General knowledge to revisit: <b>${weakGK.slice(0,4).map(r=>esc(statLabel(r.k).replace(/^(Time|Facts|Geography|Science|Grammar|Australia): /,""))).join(", ")}</b>. Talk about these in everyday life, like reading the kitchen clock together.`);
-  const strongs = chs.filter(c=>c.tag==="strong");
-  strongs.forEach(c=>{ if(!c.daily && c.more) tips.push(`🚀 ${CH[c.ch].icon} <b>${CH[c.ch].name}</b> is going really well. Let her keep moving up, or do two levels a day to go faster.`); });
+  if(!log.length) tips.push(`📅 Start with one level a day. The report fills in as ${N} plays.`);
+  else if(gap>=2) tips.push(`📅 ${N} last played ${gap} days ago. Even one short level a day keeps the habit going and ${N}'s streak alive.`);
+  else if(gap===1) tips.push(`📅 One level today keeps ${N}'s streak going.`);
   const notStarted = chs.filter(c=>c.tag==="new" && !c.daily);
   if(notStarted.length && log.length) tips.push(`🌈 Not tried yet: ${notStarted.map(c=>CH[c.ch].icon+" "+CH[c.ch].name).join(", ")}. A bit of variety keeps it fun.`);
-  if(p.micMode!=="mic" && SR) tips.push("🎤 Reading Rocket can listen through the microphone and show which words she read correctly (turn it on in Reading Rocket's level list).");
+  if(p.micMode!=="mic" && SR) tips.push("🎤 Reading Rocket can listen through the microphone and show which words were read correctly (turn it on in Reading Rocket's level list).");
+  tips.push("📋 The Strong and weak areas table at the top shows what to do for each area.");
   tips.push("💬 Praise effort, not just stars: “I loved how you kept trying!”");
   const bar = pct=>`<div class="rbar"><div style="width:${pct}%"></div></div>`;
   const totalLv = chs.reduce((a,c)=>a+(c.daily?0:c.n),0);
@@ -80,13 +101,11 @@ function reportScreen(){
     <h3>This week</h3>
     <div class="rweek">${last7.map(x=>`<div class="rd"><div class="rcol"><div style="height:${Math.round(x.n/maxN*100)}%"></div></div><div class="rl">${x.n||"·"}</div><div class="rl">${x.lab}</div></div>`).join("")}</div>
     <div style="font-size:14px;text-align:center">Levels finished each day. The day-by-day record starts from when this report was added.</div>
-    <h3>How she's doing in each chapter</h3>
+    <h3>📋 Strong and weak areas</h3>
+    ${areaTable(p, chs)}
+    <h3>How ${N} is doing in each chapter</h3>
     ${chs.map(c=>`<div class="rchap"><div class="rtop"><b>${CH[c.ch].icon} ${CH[c.ch].name}</b><span class="rtag ${c.tag}">${c.txt}</span></div>
       ${c.daily ? `<div style="font-size:16px">Finished ${c.played} time${c.played===1?"":"s"}</div>` : `${bar(c.pct)}<div style="font-size:16px">${c.n} of ${c.max} levels finished${c.n?` · average ${c.avg.toFixed(1)} of 5 ⭐`:""}</div>`}</div>`).join("")}
-    <h3>🌟 Strengths</h3>
-    <p style="font-size:18px">${strongs.length ? strongs.map(c=>CH[c.ch].icon+" "+CH[c.ch].name).join(", ")+" are going really well. " : ""}${mastered ? `She has got <b>${mastered}</b> word${mastered===1?"":"s"} and skills right again and again.` : (strongs.length?"":"Strengths will show up as she plays more.")}</p>
-    <h3>🔍 Areas to improve</h3>
-    ${weak.length ? `<div class="rweak">${weak.map(r=>`<span class="rchip">${esc(statLabel(r.k))} <small>missed ${r.miss}</small></span>`).join("")}</div>` : `<p style="font-size:18px">Nothing is standing out yet. Great start!</p>`}
     <h3>💡 Suggestions for this week</h3>
     <ul class="rtips">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>
     <div class="row noprint"><button class="small ghost" id="rprint">🖨️ Print or save as PDF</button><button class="small" id="rback">⬅ Back to Grown-up corner</button></div>
@@ -130,8 +149,6 @@ function grownUpAll(){
 }
 function showGrownUp(){
   const p = P();
-  const rows = Object.entries(p.stats).map(([k,v])=>({k, ...v})).filter(r=>r.miss>0).sort((a,b)=>b.miss-a.miss);
-  const label = statLabel;
     view(`<div class="card" style="text-align:left"><h2>👩‍👧 Grown-up corner: ${esc(p.name)}</h2>
     <div style="text-align:center"><button class="ok" id="rep">📊 Progress report &amp; suggestions</button></div>
     <h3>🎒 School year and levels</h3>
@@ -139,12 +156,12 @@ function showGrownUp(){
     <button class="small ok" id="chYear">🎒 Change school year</button>
     <div class="lvlist">${activeChs(p).map(ch=>CH[ch].daily ? `<div class="lvrow"><span>${CH[ch].icon} ${CH[ch].name}: finished ${(p.c6&&p.c6.count)||0} times</span></div>`
       : `<div class="lvrow"><span>${CH[ch].icon} ${CH[ch].name}: level <b>${levelPos(p,ch,todayLevel(p,ch))}</b> of ${yearLevels(p,ch).length}</span><button class="small ghost" data-unl="${ch}">🔓 Levels</button></div>`).join("")}</div>
-    <h3>Needs more practice</h3>
-    <p style="font-size:18px">${rows.length ? rows.map(r=>`<b>${esc(label(r.k))}</b> (missed ${r.miss}, right ${r.ok})`).join(" · ") : "Nothing yet!"}</p>
+    <h3>📋 Strong and weak areas</h3>
+    ${areaTable(p, chapterSummaries(p))}
     <h3>Auto-save file</h3><p style="font-size:18px">${FS.state==="unsupported"?"Not available in this browser. Use Chrome or Edge on the laptop.":FS.state==="ready"?"✅ On. Progress is saved to a file on this computer after every change, so clearing the browser will not lose it.":FS.state==="needs"?"⏸ Paused. Tap the button to turn it back on.":"Not set up yet. Choose a file once (for example in Documents) and progress saves there automatically."}</p>${FS.state==="none"?`<button class="small ok" id="fsPick">💾 Choose auto-save file</button>`:""}${FS.state==="needs"?`<button class="small ok" id="fsOn2">▶ Turn auto-save on</button>`:""}${FS.state==="ready"?`<button class="small ghost" id="fsPick">Change file</button>`:""}
     ${cloudSection()}
     <h3>📲 Install as an app</h3><p style="font-size:18px">${INSTALL?"Add Little Explorers Quest to this device so it opens in its own window with its own icon.":"On a computer, use the install icon in the address bar of Chrome or Edge. On an iPad or iPhone, tap Share, then Add to Home Screen."}</p>${INSTALL?`<button class="small ok" id="inst">📲 Install now</button>`:""}
-    <h3>Backup</h3><p style="font-size:18px">Last backup: <b>${p.lastBackup||"never"}</b>. The home screen reminds you each week.</p><h3>Sound checking</h3><p style="font-size:18px">Currently: <b>${p.micMode==="mic"?"microphone listens":"grown-up taps “Said it”"}</b>. Change it in Chapter 2 → All levels.</p>
+    <h3>Backup</h3><p style="font-size:18px">Last backup: <b>${p.lastBackup||"never"}</b>. The home screen reminds you each week.</p><h3>Sound checking</h3><p style="font-size:18px">Currently: <b>${p.micMode==="mic"?"microphone listens":"grown-up taps “Said it”"}</b>. Change it on the Say the Sounds map.</p>
     <div class="row"><button class="small" id="exp">💾 Save a backup file</button><button class="small ghost" id="imp">📂 Restore from backup</button></div>
     <input type="file" id="file" accept=".json" style="display:none">
     <h3>Players on this device</h3><div class="row" style="justify-content:flex-start">${DB.profiles.map(x=>`<div class="card" style="margin:4px;padding:8px 12px;display:flex;align-items:center;gap:8px">${avatarSVG(x,44)}<b>${esc(x.name)}</b><button class="small alt" data-rm="${x.id}">🗑 Remove</button></div>`).join("")}</div>
