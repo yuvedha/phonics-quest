@@ -177,10 +177,34 @@ function askPin(msg, onOk){
   if(!pinIsSet()) return setPinDialog("Create a grown-up PIN", onOk);
   showModal(`<h2>🔒 ${esc(msg||"Grown-ups only")}</h2><p style="font-size:18px">Enter the grown-up PIN</p>
     <input id="pinIn" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12">
-    <div class="msg bad-t" id="pinMsg"></div><div class="row"><button class="ghost" id="pinNo">Cancel</button><button class="ok" id="pinGo">OK</button></div>`, m=>{
+    <div class="msg bad-t" id="pinMsg"></div><div class="row"><button class="ghost" id="pinNo">Cancel</button><button class="ok" id="pinGo">OK</button></div>
+    <button class="small ghost" id="pinForgot" style="margin-top:6px">Forgot PIN?</button>`, m=>{
       const inp = m.querySelector("#pinIn");
+      m.querySelector("#pinForgot").onclick = ()=>{ closeModal(); forgotPin(onOk); };
       const go = ()=>{ if(pinCheck(inp.value.trim())){ closeModal(); if(onOk) onOk(); } else { m.querySelector("#pinMsg").textContent = "Not the right PIN."; inp.value = ""; inp.focus(); } };
       m.querySelector("#pinGo").onclick = go; m.querySelector("#pinNo").onclick = closeModal; inp.onkeydown = e=>{ if(e.key==="Enter") go(); }; inp.focus(); });
+}
+/* Forgot PIN: signed in to the cloud -> check the account password; otherwise a harder grown-up question. Then choose a new PIN. */
+function pinResetDone(onOk){ try{ persist(); }catch(e){} try{ if(typeof cloudSync==="function") cloudSync(); }catch(e){} if(onOk) onOk(); }
+function forgotPin(onOk){
+  const cloudIn = typeof Cloud!=="undefined" && Cloud.on && Cloud.user();
+  if(cloudIn) return showModal(`<h2>🔑 Forgot the PIN?</h2><p style="font-size:18px">Type the password for your cloud account<br><b>${esc(Cloud.email())}</b><br>then choose a new PIN.</p>
+    <input id="fpPw" type="password" autocomplete="current-password" placeholder="Account password" style="font-family:inherit;font-size:22px;padding:10px 14px;border-radius:14px;border:4px solid #d2b8ff;width:min(400px,90%);box-sizing:border-box">
+    <div class="msg bad-t" id="fpMsg"></div><div class="row"><button class="ghost" id="fpNo">Cancel</button><button class="ok" id="fpGo">Check</button></div>`, m=>{
+      const inp = m.querySelector("#fpPw"), btn = m.querySelector("#fpGo");
+      const go = async()=>{ const pw = inp.value; if(!pw) return; btn.disabled = true; m.querySelector("#fpMsg").textContent = "Checking…";
+        const r = await Cloud.recheck(pw); btn.disabled = false;
+        if(!r.ok){ m.querySelector("#fpMsg").textContent = r.error; inp.value = ""; inp.focus(); return; }
+        closeModal(); setPinDialog("Choose a new grown-up PIN", ()=>pinResetDone(onOk)); };
+      btn.onclick = go; m.querySelector("#fpNo").onclick = closeModal; inp.onkeydown = e=>{ if(e.key==="Enter") go(); }; inp.focus(); });
+  const a = 13 + Math.floor(Math.random()*7), b = 12 + Math.floor(Math.random()*8);
+  showModal(`<h2>🔑 Forgot the PIN?</h2><p style="font-size:18px">A grown-up can make a new PIN for this device. First, solve this:</p>
+    <p style="font-size:34px;margin:6px"><b>${a} × ${b} = ?</b></p>
+    <input id="fpIn" class="pin" type="text" inputmode="numeric" autocomplete="off" maxlength="4">
+    <div class="msg bad-t" id="fpMsg"></div><div class="row"><button class="ghost" id="fpNo">Cancel</button><button class="ok" id="fpGo">Continue</button></div>`, m=>{
+      const inp = m.querySelector("#fpIn");
+      const go = ()=>{ if(+inp.value.trim() === a*b){ closeModal(); setPinDialog("Choose a new grown-up PIN", ()=>pinResetDone(onOk)); } else { m.querySelector("#fpMsg").textContent = "Not quite. This one is for grown-ups."; inp.value = ""; inp.focus(); } };
+      m.querySelector("#fpGo").onclick = go; m.querySelector("#fpNo").onclick = closeModal; inp.onkeydown = e=>{ if(e.key==="Enter") go(); }; inp.focus(); });
 }
 function parentGate(onPass, why){
   const a = 12 + Math.floor(Math.random()*8), b = 3 + Math.floor(Math.random()*7);
