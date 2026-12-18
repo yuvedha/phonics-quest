@@ -35,7 +35,7 @@ const AV_DEFAULT = {eyeColor:0, skin:1, hair:"short", hairColor:1, eyes:"round",
 const SLOTS = {ears:"Ears & horns", hat:"Hats", hairacc:"Hair bits", glasses:"Glasses", earrings:"Earrings", face:"Face sparkle", costume:"Glam outfits", neck:"Necklaces & scarves", back:"Capes & wings", aura:"Sparkle effects", held:"Hold something", pet:"Pets", bg:"Avatar scenes", theme:"App themes"};
 const IDOL_SLOTS = ["hat","hairacc","glasses","neck","costume","held","aura","pet","bg"];
 const TAB_SLOTS = {clothes:["costume"], head:["ears","hat","hairacc","glasses","earrings","face"], glam:["neck","back","aura","held"], fun:["pet","bg"], theme:["theme"]};
-const CLOSET_TABS = [["look","Look"],["clothes","Clothes"],["head","Head & face"],["glam","Glam"],["fun","Pets & scenes"],["idol","⭐ Idol & Hunter"],["theme","App themes"]];
+const CLOSET_TABS = [["look","My look","🪞"],["clothes","Clothes","👗"],["head","Head & face","👒"],["glam","Glam","💎"],["fun","Pets & scenes","🐶"],["idol","Idol & Hunter","🎤"],["theme","App themes","🎨"]];
 
 const ITEMS = [
   {id:"bg0", slot:"bg", name:"Sunny sky", icon:"☀️", cost:0, c:["#bfe6ff","#fff7c2"], deco:["☁️","⭐"]},
