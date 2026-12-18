@@ -99,6 +99,7 @@ input.pin{font-family:inherit;font-size:28px;text-align:center;width:80%;max-wid
 .thumb svg{max-width:92px;height:auto;border-radius:16px;animation:none!important}
 
 @media(max-width:560px){.top .lbl{display:none}.top .small{padding:6px 9px}}
+.top #topSwitch .lbl{display:inline}
 
 /* quest maps */
 .qmap{max-width:520px;margin:0 auto 14px;border-radius:26px;overflow:hidden;box-shadow:0 5px 0 #f0c6e0;border:3px solid #fff}
