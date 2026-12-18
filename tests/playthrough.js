@@ -40,7 +40,7 @@ const GENERATED = { c7: "MATH_GEN", c9: "TIME_GEN", c10: "WONDER_GEN", c11: "GEO
     for (let i = 0; i < 14; i++) {
       const cur = await p.evaluate(() => (document.querySelector("h2") || {}).textContent || "");
       if (!/Question/.test(cur)) break;
-      if (await p.$("#ready")) await p.click("#ready");   // memory questions: skip the look-first screen
+      if (await p.$("#ready")) await p.waitForFunction(() => !document.querySelector("#ready"), null, { timeout: 4000 }).catch(() => {});   // memory questions: the look-first screen moves on by itself (timers run fast here)
       const id = await p.evaluate(() => { const e = document.querySelector("i[data-id]"); return e ? +e.dataset.id : 0; });
       const q = await p.evaluate(id => { const x = LOG.find(q => q.vis.includes('data-id="' + id + '"')); return x ? { a: String(x.ans), t: x.type } : null; }, id);
       if (!q) return "could not match question";
