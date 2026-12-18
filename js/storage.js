@@ -34,11 +34,12 @@ function ensure(p){
   CHS.forEach(k=>{ p.done[k] = p.done[k] || {}; p.prog[k] = p.prog[k] || 1; });
   p.c6 = p.c6 || {seen:{}, recent:[], count:0};
   p.log = p.log || [];
+  p.extra = p.extra || {}; p.xdone = p.xdone || {};   // extra levels added by a grown-up (js/extra.js)
   if(!p.stars5){ const up = {2:3, 3:4}; CHS.forEach(k=>{ const d = p.done[k]; Object.keys(d).forEach(l=>{ d[l] = up[d[l]] || d[l]; }); }); p.log.forEach(x=>{ x.st = up[x.st] || x.st; }); p.stars5 = 1; }   // stars were out of 3, now out of 5
   p.daily = p.daily || {date:"", chapters:[], count:0};
   p.streak = p.streak || {last:"", n:0};
   p.points = p.points || 0;
-  p.micMode = p.micMode || "grownup";
+  if(!p.micChosen) p.micMode = "mic";   // the microphone is the default; a grown-up can switch to "grown-up listens" in Settings
   p.created = p.created || new Date().toLocaleDateString("en-CA");
 }
 const P = () => DB.profiles.find(p=>p.id===DB.current);

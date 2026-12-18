@@ -84,7 +84,7 @@ const FACTS = {
 };
 const _FACT_NAMES = {animals:"Animals",body:"My body",weather:"Weather and seasons",plants:"Plants and food",helpers:"Helpers and safety",space:"Sun, moon and stars",australia:"Australia",transport:"Ways to travel",earth:"Looking after Earth"};
 const WONDER_GEN = {
-  fact: (topic)=>{ const f=_draw("fact:"+topic, FACTS[topic]); return {q:f[0], say:f[0], vis:`<div class="mvis" style="font-size:72px">${f[3]}</div>`, type:"mc", ans:f[1], opts:_sh([f[1],...f[2]]), why:`The answer is ${f[1]}.`, key:f[0].replace(/[^A-Za-z0-9 ]/g,"").slice(0,32)}; },
+  fact: (topic)=>{ const f=_draw("fact:"+topic, FACTS[topic]); return {q:f[0], say:f[0], vis:"", type:"mc", ans:f[1], opts:_sh([f[1],...f[2]]), why:`${f[3]?f[3]+" ":""}The answer is ${f[1]}.`, key:f[0].replace(/[^A-Za-z0-9 ]/g,"").slice(0,32)}; },
   mixed: ()=>{ const t=_pick(Object.keys(FACTS)); return WONDER_GEN.fact(t); }
 };
 const WONDER_LEVELS = [

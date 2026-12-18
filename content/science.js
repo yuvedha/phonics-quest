@@ -1,6 +1,6 @@
 /* =============================================================
    LITTLE EXPLORERS QUEST: SCIENCE LAB (aligned to NSW Science and Technology K-6, Stage 1)
-   Living World (c13) and Science Lab (c14). Fact banks: [question, answer, [wrong, wrong], emoji].
+   Living World (c13) and Science Lab (c14). Fact banks: [question, answer, [wrong, wrong], emoji]. The emoji is shown with the answer, not the question (it often gives the answer away).
    Add new banks/levels at the END of each list. Uses helpers from maths.js and _draw from gk.js.
    ============================================================= */
 const SCI_LABEL = {living:"Living and non-living", babies:"Animal babies", lifecycle:"Life cycles", plants:"Plants and seeds", animals:"Animals and their homes", senses:"The five senses", seasons:"Seasons", forces:"Pushes and pulls", friction:"Friction and gravity", magnets:"Magnets", light:"Light and shadows", sound:"Sound", weather:"Weather", sky:"Day, night, Sun and Moon", rocks:"Rocks and materials", predict:"Predicting", data:"Charts and counting"};
@@ -81,7 +81,7 @@ const SCI_LIFE_NAME = {butterfly:"butterfly",frog:"frog",chicken:"chicken",plant
 const _EM = ["🐶","🐱","🐟","🐦","🍎","🍌","⭐","🚗","🌼"];
 
 const SCI_GEN = {
-  sfact: (topic)=>{ const f=_draw("sci:"+topic, SCI[topic]); return {q:f[0], say:f[0], vis:f[3]?`<div class="mvis" style="font-size:72px">${f[3]}</div>`:"", type:"mc", ans:f[1], opts:_sh([f[1],...f[2]]), why:`The answer is ${f[1]}.`, key:topic}; },
+  sfact: (topic)=>{ const f=_draw("sci:"+topic, SCI[topic]); return {q:f[0], say:f[0], vis:"", type:"mc", ans:f[1], opts:_sh([f[1],...f[2]]), why:`${f[3]?f[3]+" ":""}The answer is ${f[1]}.`, key:topic}; },
   smix: (...topics)=>SCI_GEN.sfact(_pick(topics)),
   lifecycle: ()=>{ const kind=_pick(Object.keys(SCI_LIFE)), seq=SCI_LIFE[kind], i=_r(1,seq.length-1), ans=seq[i];
     const chips = seq.map((s,k)=>`<span style="display:inline-block;margin:4px;padding:8px 12px;border-radius:14px;background:${k===i?"#ffe08a":"#e8f5e9"};font-size:22px;font-weight:700">${k===i?"❓":s}</span>`).join("➜");

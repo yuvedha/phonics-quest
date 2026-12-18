@@ -159,7 +159,7 @@ function micNote(kind){
   box.innerHTML = on ? `🎤 The microphone listens to ${kind==="reading"?"your reading":"your sounds"}.` : `👩‍👧 Say it out loud. A grown-up listens and taps the green button.`;
   card.insertBefore(box, card.children[2] || null);
 }
-function setMicMode(on){ const p = P(); p.micMode = on ? "mic" : "grownup"; saveDB(); }
+function setMicMode(on){ const p = P(); p.micMode = on ? "mic" : "grownup"; p.micChosen = true; saveDB(); }
 MENU.c2 = ()=>{
   levelMenu("c2", Object.values(SOUND_GROUPS).map(l=>l.map(x=>x[0]).join("  ")));
   micNote("sounds");

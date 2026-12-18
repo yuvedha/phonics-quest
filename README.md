@@ -60,3 +60,7 @@ Every screen with the top bar has Switch and Grown-ups buttons on the right. Pla
 
 ### PIN sync
 The grown-up PIN (salted hash, or a marker that the original PIN is in use) is part of the cloud copy (`DB.pin`), so a new device that signs in gets the same PIN. `mergePin()` in storage.js; tested in `tests/sync.js`.
+
+## Credits
+
+Country flag pictures (fonts/TwemojiCountryFlags.woff2): [Twemoji](https://github.com/twitter/twemoji) by Twitter, Inc and other contributors, licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/); font subset from [country-flag-emoji-polyfill](https://github.com/talkjs/country-flag-emoji-polyfill) by TalkJS (MIT).

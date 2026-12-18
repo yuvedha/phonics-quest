@@ -113,7 +113,7 @@ const sjName = (p, sj) => (sj.older && p && "3456".includes(p.year||"K")) ? sj.o
 const SUBJECTS = [
   {id:"phonics", icon:"📖", name:"Phonics & Spelling", older:"English", chs:["c1","c16","c2","c3","c8","c4","c5","c6"]},
   {id:"maths",   icon:"🔢", name:"Maths",              chs:["c7","c15"]},
-  {id:"gk",      icon:"🌍", name:"General Knowledge",  chs:["c9","c10"]},
+  {id:"gk",      icon:"🌍", name:"General Knowledge",  chs:["c9","c10","c18"]},
   {id:"geo",     icon:"🗺️", name:"Geography",          chs:["c17","c11","c12"]},
   {id:"sci",     icon:"🔬", name:"Science",            chs:["c13","c14"]}
 ];
@@ -130,7 +130,8 @@ function subjectScreen(id){
 /* the subtopic picture tile, used on subject pages and the Learn tab */
 function subTile(p, ch, d){
   const lv = todayLevel(p,ch), done = d.chapters.includes(ch), st = p.done[ch][lv]||0, locked = ch==="c6" && !c6Ready(p);
-  const line = locked ? "Finish a Digraph Lesson first" : CH[ch].daily ? "A new test every day" : `Level ${levelPos(p,ch,lv)} of ${yearLevels(p,ch).length}`;
+  const xn = !locked && yearDone(p, ch) ? xNext(p, ch) : -1;
+  const line = locked ? "Finish a Digraph Lesson first" : CH[ch].daily ? "A new test every day" : xn > 0 ? `⭐ Extra level ${xn}` : xn === 0 ? (lowLevels(p, ch).length ? "💪 Done! Get more stars" : "🏆 Done! Ask a grown-up for more") : `Level ${levelPos(p,ch,lv)} of ${yearLevels(p,ch).length}`;
   return `<button class="subtile ${done?"done":""} ${locked?"locked":""}" data-ch="${ch}" aria-label="${esc(CH[ch].name)}${locked?", locked":""}">
     <span class="ti" style="background:linear-gradient(160deg,${themeFor(ch).sky[0]},${themeFor(ch).sky[1]})">${CH[ch].icon}${done?`<span class="tdone">✅</span>`:""}${locked?`<span class="tdone">🔒</span>`:""}</span>
     <span class="tn">${CH[ch].name}</span><span class="tl">${line}</span>${!locked && !CH[ch].daily ? starRow(st,16) : ""}</button>`;
@@ -155,7 +156,7 @@ function home(){
   if(!p.year || ((p.yearAt||0) < thisYear() && !YEAR_LATER.has(p.id))) return askYear(p, home);
   const d = dailyNow(p), goalDone = d.count >= 1;
   const streak = (p.streak.last===todayStr() || p.streak.last===yesterdayStr()) ? p.streak.n : 0;
-  const cc = continueCh(p), clv = cc ? todayLevel(p, cc) : 0, started = (p.log||[]).length > 0;
+  const cc = continueCh(p), clv = cc ? todayLevel(p, cc) : 0, started = (p.log||[]).length > 0, cdone = cc && yearDone(p, cc), cx = cdone ? xNext(p, cc) : 0;
   view(`
     ${FS.state==="needs"?`<div class="card" style="background:#fff8d6"><b>💾 Auto-save is paused.</b> Tap to turn it back on so progress is saved to your file.<div><button class="ok small" id="fsOn">Turn auto-save on</button></div></div>`:""}
     ${needBackup(p)?`<div class="card" style="background:#fff8d6"><b>💾 Time to save a backup of ${esc(p.name)}'s progress!</b> It only takes a moment.<div><button class="ok small" id="bk">Back up now</button><button class="small ghost" id="bklater">Remind me in 2 days</button></div></div>`:""}
@@ -164,7 +165,7 @@ function home(){
         <div class="htxt"><h1>Hi ${esc(p.name)}!</h1>
         <div>${streak?`<span class="pill">🔥 ${streak} day${streak>1?"s":""} in a row</span>`:""}<span class="pill">${goalDone?"✅ Today's goal done!":"🎯 Goal: finish 1 level today"}</span></div></div></div>
       ${cc?`<button class="card cont" id="cont" style="--c1:${themeFor(cc).sky[0]};--c2:${themeFor(cc).sky[1]}">
-        <span class="cic">${CH[cc].icon}</span><span class="ctx"><small>${started?"Carry on where you left off":"Start your first quest"}</small><b>${CH[cc].name}</b><span>Level ${levelPos(p,cc,clv)} · 🗺️ ${themeFor(cc).name}</span></span><span class="cgo">▶</span></button>`:""}
+        <span class="cic">${CH[cc].icon}</span><span class="ctx"><small>${started?"Carry on where you left off":"Start your first quest"}</small><b>${CH[cc].name}</b><span>${cx ? `⭐ Extra level ${cx}` : cdone ? "🏆 Quest complete!" : `Level ${levelPos(p,cc,clv)}`} · 🗺️ ${themeFor(cc).name}</span></span><span class="cgo">▶</span></button>`:""}
     </div>
     <div class="card"><h2>🗓️ Today's Quest</h2>
       <p style="margin-top:0;font-size:18px">Pick a subject. Finish at least one level today!</p>
@@ -172,7 +173,7 @@ function home(){
         return `<button class="subj ${dn&&dn===act.length?"alldone":""}" data-subj="${sj.id}"><span class="si">${sj.icon}</span><span class="sn">${sjName(p, sj)}</span><span class="ss">${dn} of ${act.length} done today ${dn===act.length&&act.length?"✅":""}</span></button>`; }).join("")}</div>
     </div></div>`, ()=>{
     $("#av").onclick = meScreen;
-    const c = $("#cont"); if(c) c.onclick = ()=>{ backTo = ()=>MENU[cc](); RUN[cc](clv); };
+    const c = $("#cont"); if(c) c.onclick = ()=>{ XRUN = null; if(cx) return playExtra(cc, cx); if(cdone) return MENU[cc](); backTo = ()=>MENU[cc](); RUN[cc](clv); };
     $$("[data-subj]").forEach(b=>b.onclick=()=>subjectScreen(b.dataset.subj));
     const fo = $("#fsOn"); if(fo) fo.onclick = async()=>{ await fsAllow(); home(); };
     const bk = $("#bk"); if(bk) bk.onclick = ()=>{ askPin("Save a backup", ()=>{ downloadBackup(); home(); }); };
@@ -256,11 +257,11 @@ function closet(){
 const MENU = {}, RUN = {};
 /* levelMenu (the quest map) lives in js/quest-map.js */
 
-function recordLevelDone(ch, level, stars){
+function recordLevelDone(ch, level, stars, xk){   // xk: extra level number (js/extra.js), else 0
   const p = P(), notes = [], d = todayStr();
   const L = yearLevels(p, ch), k = L.indexOf(level), nxt = L[k+1], wasOpen = nxt && isOpen(p, ch, nxt), wasToday = level === todayLevel(p, ch);
-  p.done[ch][level] = Math.max(stars, p.done[ch][level]||0);
-  (p.log = p.log || []).push({d, ch, lv:level, st:stars}); if(p.log.length>400) p.log.splice(0, p.log.length-400);
+  if(!xk) p.done[ch][level] = Math.max(stars, p.done[ch][level]||0);
+  (p.log = p.log || []).push(xk ? {d, ch, lv:0, x:xk, st:stars} : {d, ch, lv:level, st:stars}); if(p.log.length>400) p.log.splice(0, p.log.length-400);
   if(p.daily.date !== d) p.daily = {date:d, chapters:[], count:0};
   const firstToday = p.daily.count === 0;
   p.daily.count++;
@@ -270,12 +271,15 @@ function recordLevelDone(ch, level, stars){
     addPoints(CONFIG.dailyBonus); notes.push(`🎯 Daily goal done! +${CONFIG.dailyBonus} ⭐  🔥 ${p.streak.n} day${p.streak.n>1?"s":""} in a row`);
   }
   if(activeChs(p).every(c=>p.daily.chapters.includes(c)) && !p.daily.allBonus){ p.daily.allBonus = true; addPoints(CONFIG.allChaptersBonus); notes.push(`🌟 Every chapter done today! +${CONFIG.allChaptersBonus} ⭐`); }
-  if(CH[ch].daily){ /* daily test: no levels to unlock */ }
+  if(CH[ch].daily || xk){ /* daily test or extra level: unlocking is handled elsewhere */ }
   else if(nxt && !wasOpen && stars >= 2){ notes.push(`🔓 Level ${k+2} unlocked in ${CH[ch].name}!`); }
   else if(nxt && !wasOpen && wasToday && stars < 2) notes.push(`Try level ${k+1} again to unlock the next one. You can do it!`);
+  if(!xk && !nxt && k >= 0 && yearDone(p, ch) && stars >= 2) notes.push(xCount(p, ch) ? `⭐ Extra levels are waiting on the map!` : lowLevels(p, ch).length ? `🏆 Quest complete! Now get more stars on your trickier levels.` : `🏆 Quest complete! Ask a grown-up to add more levels.`);
   saveDB(); return notes;
 }
 function finishScreen(ch, level, run, ratio, hi=0.8, mid=0.5){
+  if(XRUN && XRUN.ch===ch && XRUN.level===level){ const k = XRUN.k; XRUN = null; return extraFinish(ch, k, run, ratio, hi, mid); }
+  XRUN = null;
   const stars = starsFor(ratio, hi, mid), bonus = 10 + stars*3;
   addPoints(bonus);
   const notes = recordLevelDone(ch, level, stars), p = P();

@@ -33,6 +33,7 @@ const QUEST_THEMES = {
   // general knowledge
   c9: {name:"Clock Tower Town",  sky:["#ffe8b3","#8d9be0"], blob:"#ffffff", trail:"#f1e3c6", edge:"#8d6e4c", dash:"#ffffff", node:"#ff922b", ink:"#fff", deco:["🕰️","⏰","☀️","🌙","🏘️","⌛","🌇","📅"], start:"🚩", goal:"🕰️", trav:"⌛"},
   c10:{name:"Jungle Expedition", sky:["#e2f7c8","#5cb46f"], blob:"#3d9455", trail:"#e2bd78", edge:"#8a6a2c", dash:"#fff4cc", node:"#ff922b", ink:"#fff", deco:["🌴","🦜","🐒","🌺","🐘","🦒","🍌","🐢"], start:"🚩", goal:"🗿", trav:"🦜"},
+  c18:{name:"Memory Palace", sky:["#f3e8ff","#a5b4fc"], blob:"#ffffff", trail:"#fde68a", edge:"#7c3aed", dash:"#ffffff", node:"#7c3aed", ink:"#fff", deco:["🧠","👀","🃏","🧩","🔮","💭","🗝️","🪄"], start:"🚪", goal:"👑", trav:"🦉"},
   // geography
   c11:{name:"Treasure Islands",  sky:["#b5ecff","#3a9ad6"], blob:"#ffffff", trail:"#ffffff", edge:"#2a74ad", dash:"#2a74ad", node:"#ffc300", ink:"#5a3d00", island:"#ffe29a", deco:["⛵","🐬","🐚","🏝️","🐙","🦀","🐳","🌊"], start:"⚓", goal:"💰", trav:"⛵"},
   c12:{name:"World Train Journey", sky:["#d8f3ff","#ffe9c7"], blob:"#ffffff", trail:"#a1887f", edge:"#5d4037", dash:"#3e2723", dashArr:"3 7", node:"#e03131", ink:"#fff", deco:["🗼","🗽","🏯","🕌","🗿","✈️","🏔️","🌉"], start:"🚉", goal:"🌍", trav:"🚂"},
@@ -60,7 +61,8 @@ const CH_FX = {
   c14:["🧲","💡","🔊","🪨","🌈","🔬"],
   c15:["2×","3×","×","=","12","24","36","÷"],
   c16:[".","?","!",",","’","“ ”","ABC"],
-  c17:["🦘","🐨","🇦🇺","🌏","🏖️","🪃"]
+  c17:["🦘","🐨","🇦🇺","🌏","🏖️","🪃"],
+  c18:["🧠","👀","❓","💭","🃏","🧩"]
 };
 const FX_INK = ["#ff6b9d","#4dabf7","#9b5de5","#ff922b","#2fb380","#f2b705"];
 /* How each kind of scenery moves: always slow and small so it never distracts */
@@ -200,7 +202,7 @@ function levelMenu(ch, rows){
   view(`<div class="card"><h2 style="margin-bottom:2px">${CH[ch].icon} ${CH[ch].name}</h2>
       <div style="font-size:18px"><b>🗺️ ${th.name}</b> · <span class="starrow" style="font-size:20px">★</span> ${got} of ${n*MAX_STARS} stars${yi?` · 🎒 ${yi.name}`:""}</div>
       <p style="font-size:16px;margin:6px 0 0">${CH[ch].about} Tap a stop on the trail to play.</p></div>
-    ${isleNav}<div class="qmap ${wideMap()?"wide":""}" data-ch="${ch}">${questMapSVG(ch, part, p, wideMap(), {off, first:idx===0, last:idx===parts.length-1, idx, total:parts.length, allL:L})}</div>
+    ${extraCard(p, ch)}${isleNav}<div class="qmap ${wideMap()?"wide":""}" data-ch="${ch}">${questMapSVG(ch, part, p, wideMap(), {off, first:idx===0, last:idx===parts.length-1, idx, total:parts.length, allL:L})}</div>
     ${parts.length > 1 ? `<div class="row">${idx>0?`<button class="ghost" data-isle="${idx-1}">◀ Island ${idx}</button>`:""}${idx<parts.length-1?`<button class="ghost" data-isle="${idx+1}">Island ${idx+2} ▶</button>`:""}</div>` : ""}`, ()=>{
     $$("[data-isle]").forEach(b=>{ const go = ()=>{ ISLE_SEL[ch] = +b.dataset.isle; MENU[ch](); window.scrollTo(0,0); }; b.onclick = go; b.onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }; });
     const open = lv=>{
@@ -211,10 +213,11 @@ function levelMenu(ch, rows){
                 :`<button class="ok" id="mPlay">${st?"Play again":"Play"} ▶</button><button class="ghost" id="mClose">Close</button>`}`, m=>{
         m.onclick = e=>{ if(e.target===m) closeModal(); };
         $("#mClose").onclick = closeModal;
-        const pl = $("#mPlay"); if(pl) pl.onclick = ()=>{ closeModal(); backTo = ()=>MENU[ch](); RUN[ch](lv); };
+        const pl = $("#mPlay"); if(pl) pl.onclick = ()=>{ closeModal(); XRUN = null; backTo = ()=>MENU[ch](); RUN[ch](lv); };
       });
     };
     $$(".qnode").forEach(g=>{ g.onclick = ()=>open(+g.dataset.lv); g.onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); open(+g.dataset.lv); } }; });
-    const c = $(".qcur"); if(c && c.scrollIntoView) c.scrollIntoView({block:"center"});
+    bindExtraCard(ch);
+    const c = $(".qcur"); if(c && c.scrollIntoView && !yearDone(p, ch)) c.scrollIntoView({block:"center"});
   }, {tab:"learn"});
 }

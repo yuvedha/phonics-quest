@@ -23,7 +23,8 @@ const CH = {
   c14:{icon:"🔬", name:"Science Lab", about:"Pushes and pulls, magnets, light, sound, weather, space and rocks!", max:SCI_LEVELS_LAB.length},
   c15:{icon:"✖️", name:"Times Tables", about:"Learn every times table and division fact, from 2 × 1 to 12 × 12!", max:TT_LEVELS.length},
   c16:{icon:"✍️", name:"Grammar & Punctuation", about:"Capital letters, word classes, apostrophes, clauses and more!", max:GRAMMAR_LEVELS.length},
-  c17:{icon:"🦘", name:"Aussie Explorer", about:"States, capital cities, famous places and our neighbours!", max:AUS_LEVELS.length}
+  c17:{icon:"🦘", name:"Aussie Explorer", about:"States, capital cities, famous places and our neighbours!", max:AUS_LEVELS.length},
+  c18:{icon:"🧠", name:"Memory Quest", about:"Look carefully, remember the pictures, then answer! A brain workout for your visual memory.", max:MEMORY_LEVELS.length}
 };
 const CHS = Object.keys(CH);
 

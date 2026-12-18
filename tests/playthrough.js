@@ -5,7 +5,7 @@ const { chromium } = require("playwright");
 const path = require("path");
 const URL = "file://" + path.resolve(__dirname, "..", "index.html");
 const FULL = !!process.env.FULL;
-const GENERATED = { c7: "MATH_GEN", c9: "TIME_GEN", c10: "WONDER_GEN", c11: "GEO_GEN", c12: "GEO_GEN", c13: "SCI_GEN", c14: "SCI_GEN" };
+const GENERATED = { c7: "MATH_GEN", c9: "TIME_GEN", c10: "WONDER_GEN", c11: "GEO_GEN", c12: "GEO_GEN", c13: "SCI_GEN", c14: "SCI_GEN", c18: "MEM_GEN" };
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 800, height: 1000 } });
@@ -19,7 +19,7 @@ const GENERATED = { c7: "MATH_GEN", c9: "TIME_GEN", c10: "WONDER_GEN", c11: "GEO
   await p.goto(URL);
   await p.evaluate(() => {
     const pr = newProfile("Tester", {}); DB.current = pr.id; window.LOG = [];
-    for (const name of ["MATH_GEN", "TIME_GEN", "WONDER_GEN", "GEO_GEN", "SCI_GEN"]) {
+    for (const name of ["MATH_GEN", "TIME_GEN", "WONDER_GEN", "GEO_GEN", "SCI_GEN", "MEM_GEN"]) {
       const G = window[name] || eval(name);
       for (const k in G) { const f = G[k]; G[k] = (...a) => { const q = f(...a); q.vis = (q.vis || "") + `<i data-id="${(window.NID = (window.NID || 0) + 1)}" hidden></i>`; LOG.push(q); return q; }; }
     }
@@ -40,12 +40,13 @@ const GENERATED = { c7: "MATH_GEN", c9: "TIME_GEN", c10: "WONDER_GEN", c11: "GEO
     for (let i = 0; i < 14; i++) {
       const cur = await p.evaluate(() => (document.querySelector("h2") || {}).textContent || "");
       if (!/Question/.test(cur)) break;
+      if (await p.$("#ready")) await p.click("#ready");   // memory questions: skip the look-first screen
       const id = await p.evaluate(() => { const e = document.querySelector("i[data-id]"); return e ? +e.dataset.id : 0; });
       const q = await p.evaluate(id => { const x = LOG.find(q => q.vis.includes('data-id="' + id + '"')); return x ? { a: String(x.ans), t: x.type } : null; }, id);
       if (!q) return "could not match question";
       if (q.t === "num") { for (const dgt of q.a) await p.click(`[data-n="${dgt}"]`); await p.click("#go"); }
       else {
-        const k = await p.evaluate(a => { const norm = h => { const d = document.createElement("div"); d.innerHTML = h; return d.innerHTML; }; return [...document.querySelectorAll("[data-o]")].findIndex(b => b.innerHTML.trim() === norm(a)); }, q.a);
+        const k = await p.evaluate(a => { const norm = h => { const d = document.createElement("div"); d.innerHTML = h; return d.innerHTML; }; return [...document.querySelectorAll("[data-o]")].findIndex(b => b.dataset.v !== undefined ? b.dataset.v === a : b.innerHTML.trim() === norm(a)); }, q.a);
         if (k < 0) return "correct answer not among the choices";
         await p.click(`[data-o="${k}"]`);
       }

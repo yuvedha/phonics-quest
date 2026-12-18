@@ -3,7 +3,7 @@
    SCIENCE AND AUSTRALIA. Everything is ADDED to the END of the existing lists.
    A fact is [question, answer, [wrong, wrong], emoji].
    ============================================================= */
-const _bankQ = (bank, key, f) => ({q:_hid(f[0], key+(bank.indexOf(f))), say:f[0].replace(/<[^>]+>/g,""), vis:f[3]?`<div class="mvis" style="font-size:64px">${f[3]}</div>`:"", type:"mc", ans:f[1], opts:_sh([f[1], ...f[2]]), why:`The answer is: ${f[1]}.`});
+const _bankQ = (bank, key, f) => ({q:_hid(f[0], key+(bank.indexOf(f))), say:f[0].replace(/<[^>]+>/g,""), vis:"", type:"mc", ans:f[1], opts:_sh([f[1], ...f[2]]), why:`${f[3]?f[3]+" ":""}The answer is: ${f[1]}.`});
 
 /* ---- Missing Letters: spelling for Years 3-6 ---- */
 WORD_LEVELS.push(

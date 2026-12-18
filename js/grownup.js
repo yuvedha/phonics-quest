@@ -17,6 +17,7 @@ function statLabel(k){
   if(/^e:/.test(k)) return "Grammar: "+({caps:"capital letters",endmark:"end marks",wordclass:"word classes",conj:"joining words",tense:"past tense",pronprep:"pronouns and prepositions",apos:"apostrophes",speech:"speech marks",homo:"homophones",syn:"synonyms and antonyms",comma:"commas",clause:"clauses",modal:"modal verbs",figur:"figurative language",voice:"active and passive",formal:"formal language"}[k.slice(2)]||k.slice(2));
   if(/^a:/.test(k)) return "Australia: "+({symbols:"symbols",states:"states and territories",capitals:"capital cities",places:"famous places",landforms:"landforms",asia:"our neighbours"}[k.slice(2)]||k.slice(2));
   if(/^t:/.test(k)) return "Time: "+(TIME_LABEL[k.slice(2)]||k.slice(2));
+  if(/^r:/.test(k)) return "Memory: "+(MEM_LABEL[k.slice(2)]||k.slice(2));
   if(/^k:/.test(k)) return "Facts: "+k.slice(2);
   if(/^y:/.test(k)) return "Science: "+(SCI_LABEL[k.slice(2)]||k.slice(2));
   if(/^g:/.test(k)){ const n=k.slice(2), b=n.split(":")[0]; return "Geography: "+(GEO_LABEL[b]||n); }
@@ -162,7 +163,7 @@ function showGrownUp(tab){
     <p style="font-size:18px;margin:4px 0">${yearInfo(p.year) ? `${esc(p.name)} is in <b>${yearInfo(p.year).name}</b> (${yearInfo(p.year).stage}, usually age ${yearInfo(p.year).age}). Only levels for this year are shown.` : "No school year set yet."}</p>
     <button class="small ok" id="chYear">🎒 Change school year</button>
     <div class="lvlist">${activeChs(p).map(ch=>CH[ch].daily ? `<div class="lvrow"><span>${CH[ch].icon} ${CH[ch].name}: finished ${(p.c6&&p.c6.count)||0} times</span></div>`
-      : `<div class="lvrow"><span>${CH[ch].icon} ${CH[ch].name}: level <b>${levelPos(p,ch,todayLevel(p,ch))}</b> of ${yearLevels(p,ch).length}</span><button class="small ghost" data-unl="${ch}">🔓 Levels</button></div>`).join("")}</div>`;
+      : `<div class="lvrow"><span>${CH[ch].icon} ${CH[ch].name}: ${yearDone(p,ch) ? `🏆 all ${yearLevels(p,ch).length} done${xCount(p,ch) ? `, extra levels ${Object.values((p.xdone||{})[ch]||{}).filter(s=>s>=2).length} of ${xCount(p,ch)}` : ""}` : `level <b>${levelPos(p,ch,todayLevel(p,ch))}</b> of ${yearLevels(p,ch).length}`}</span><span>${yearDone(p,ch) ? `<button class="small ok" data-xadd="${ch}">➕ Add ${XPACK} harder levels</button>` : ""}<button class="small ghost" data-unl="${ch}">🔓 Levels</button></span></div>`).join("")}</div>`;
   else body = `
     ${FS.state==="unsupported" ? "" : `<h3>💾 Auto-save file</h3><p style="font-size:18px">${FS.state==="ready"?"✅ On. Progress is saved to a file on this computer after every change, so clearing the browser will not lose it.":FS.state==="needs"?"⏸ Paused. Tap the button to turn it back on.":"Not set up yet. Choose a file once (for example in Documents) and progress saves there automatically."}</p>${FS.state==="none"?`<button class="small ok" id="fsPick">💾 Choose auto-save file</button>`:""}${FS.state==="needs"?`<button class="small ok" id="fsOn2">▶ Turn auto-save on</button>`:""}${FS.state==="ready"?`<button class="small ghost" id="fsPick">Change file</button>`:""}`}
     ${cloudSection()}
@@ -171,7 +172,7 @@ function showGrownUp(tab){
     <div class="row"><button class="small" id="exp">💾 Save a backup file</button><button class="small ghost" id="imp">📂 Restore from backup</button></div>
     <input type="file" id="file" accept=".json" style="display:none">
     <h3>🔊 Sound and reading checking</h3><p style="font-size:18px">How Say the Sounds and Reading Rocket check that ${esc(p.name)} said it right.</p>
-    <div class="row" style="justify-content:flex-start"><button class="opt ${p.micMode==="mic"?"ghost":"on"}" id="modeG">👩‍👧 Grown-up listens and taps</button><button class="opt ${p.micMode==="mic"?"on":"ghost"}" id="modeM" ${SR?"":"disabled"}>🎤 Microphone listens</button></div>
+    <div class="row" style="justify-content:flex-start"><button class="opt ${SR&&p.micMode==="mic"?"on":"ghost"}" id="modeM" ${SR?"":"disabled"}>🎤 Microphone listens (recommended)</button><button class="opt ${SR&&p.micMode==="mic"?"ghost":"on"}" id="modeG">👩‍👧 Grown-up listens and taps</button></div>
     ${!SR?`<p style="font-size:16px">This browser can't listen. Use Chrome, Edge or Safari to use the microphone.</p>`:p.micMode==="mic"?`<div class="row" style="justify-content:flex-start"><button class="small" id="micTest">🎤 Test microphone</button><span id="micOut" style="font-size:17px"></span></div>
     <details style="font-size:16px"><summary>Mic help</summary><ol><li>Use <b>Chrome</b>, <b>Edge</b> or <b>Safari</b> and be online.</li><li>Tap <b>Allow</b> when asked for the microphone.</li><li>Windows: Settings, Privacy &amp; security, Microphone: allow your browser.</li></ol></details>`:""}
     <h3>👥 Players on this device</h3><div class="row" style="justify-content:flex-start">${DB.profiles.map(x=>`<div class="card" style="margin:4px;padding:8px 12px;display:flex;align-items:center;gap:8px">${avatarSVG(x,44)}<b>${esc(x.name)}</b><button class="small alt" data-rm="${x.id}">🗑 Remove</button></div>`).join("")}</div>
@@ -183,6 +184,7 @@ function showGrownUp(tab){
       on("rep", reportScreen);
       on("chYear", ()=>changeYearDialog(p));
       $$("[data-unl]").forEach(b=>b.onclick=()=>unlockDialog(p, b.dataset.unl));
+      $$("[data-xadd]").forEach(b=>b.onclick=()=>addExtraLevels(b.dataset.xadd, ()=>showGrownUp("levels"), true));
       removeButtons(()=>{ if(DB.current) showGrownUp(); else profilesScreen(); });
       on("voiceBtn", voiceDialog);
       on("chpin", ()=>setPinDialog("Change grown-up PIN", showGrownUp));
@@ -218,7 +220,7 @@ function changeYearDialog(p){
 }
 /* the name of a level, for the grown-up level list */
 function levelName(ch, lv){
-  const A = {c1:WORD_LEVELS, c4:PICTURE_LEVELS, c5:DETECTIVE, c8:READING, c7:MATH_LEVELS, c9:TIME_LEVELS, c10:WONDER_LEVELS, c11:GEO_LEVELS, c12:COUNTRY_LEVELS, c13:SCI_LEVELS_LIVING, c14:SCI_LEVELS_LAB, c15:TT_LEVELS, c16:GRAMMAR_LEVELS, c17:AUS_LEVELS}[ch];
+  const A = {c1:WORD_LEVELS, c4:PICTURE_LEVELS, c5:DETECTIVE, c8:READING, c7:MATH_LEVELS, c9:TIME_LEVELS, c10:WONDER_LEVELS, c11:GEO_LEVELS, c12:COUNTRY_LEVELS, c13:SCI_LEVELS_LIVING, c14:SCI_LEVELS_LAB, c15:TT_LEVELS, c16:GRAMMAR_LEVELS, c17:AUS_LEVELS, c18:MEMORY_LEVELS}[ch];
   if(A && A[lv-1]) return A[lv-1].name;
   if(ch==="c2") return "Sound group "+lv+": "+(SOUND_GROUPS[lv]||[]).map(x=>x[0]).join(" ");
   if(ch==="c3" && LESSONS[lv-1]) return `The digraph “${LESSONS[lv-1].dg}”`;

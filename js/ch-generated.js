@@ -3,8 +3,9 @@
    ============================================================= */
 function genChapter(ch, LEVELS, GEN, pre){
 MENU[ch] = ()=>levelMenu(ch, LEVELS.map(l=>l.name));
+XGEN[ch] = LEVELS;
 RUN[ch] = level=>{
-  const L = LEVELS[level-1], N = L.n || 10;
+  const L = typeof level==="object" ? level : LEVELS[level-1], N = L.n || 10;   // an object is an extra level (js/extra.js)
   const weak = L.gens.filter(g=>isWeak(pre+g[0]));
   const order = []; let cyc = [];
   for(let i=0;i<N;i++){
@@ -32,12 +33,23 @@ RUN[ch] = level=>{
   function ask(){
     if(i >= qs.length) return finishScreen(ch, level, run, run.first/qs.length, 0.8, 0.5);
     const x = qs[i]; let attempts = 0, done = false, typed = "", wrongOpts = [], waitNext = false;
+    if(x.study && !x.studied){   // memory questions: look first, then the pictures hide
+      const go = ()=>{ x.studied = true; ask(); };
+      view(`<div class="card"><h2>${CH[ch].icon} Question ${i+1}/${qs.length}</h2>
+        <div class="bar"><div style="width:${i/qs.length*100}%"></div></div>
+        <div class="mlook">👀 Look carefully and remember!</div>${x.study}
+        <div class="studybar"><div style="animation-duration:${x.studyMs||4000}ms"></div></div>
+        <button class="ok" id="ready">I'm ready ▶</button></div>`, ()=>{ $("#ready").onclick = go; });
+      later(()=>speak("Look carefully and remember!"), 150); later(go, x.studyMs || 4000);
+      return;
+    }
     const stepsHTML = () => x.steps ? `<ol class="wsteps">${x.steps.map(s=>`<li>${s}</li>`).join("")}</ol>` : "";
     function draw(msg, cls){
       const body = x.type==="num"
         ? `<div class="numans">${typed||"&nbsp;"}</div>
            <div class="numpad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="ghost" data-n="${n}">${n}</button>`).join("")}<button class="ghost" id="del">⌫</button><button class="ghost" data-n="0">0</button><button class="ok" id="go" ${!typed||done?"disabled":""}>✔</button></div>`
-        : `<div class="row ${x.opts.some(o=>String(o).length>14)?"longopts":""}">${x.opts.map((o,k)=>`<button class="ghost" style="font-size:${x.opts.some(o=>String(o).length>14)?20:30}px;min-width:90px" data-o="${k}" ${done||wrongOpts.includes(k)?"disabled":""}>${o}</button>`).join("")}</div>`;
+        : x.grid ? `<div class="mgrid" style="--gs:${x.grid}">${x.opts.map((o,k)=>`<button class="ghost gcell ${done&&String(o)===String(x.ans)?"right":""}" data-o="${k}" data-v="${o}" aria-label="Square ${k+1}" ${done||wrongOpts.includes(k)?"disabled":""}></button>`).join("")}</div>`
+        : `<div class="row ${x.opts.some(o=>String(o).length>14)?"longopts":""}">${x.opts.map((o,k)=>`<button class="ghost" style="font-size:${x.opts.some(o=>String(o).length>14)?20:x.opts.every(o=>String(o).length<=4 && !/[a-z0-9]/i.test(String(o)))?48:30}px;min-width:90px" data-o="${k}" ${done||wrongOpts.includes(k)?"disabled":""}>${o}</button>`).join("")}</div>`;
       view(`<div class="card"><h2>${CH[ch].icon} Question ${i+1}/${qs.length}</h2>
         <div class="bar"><div style="width:${i/qs.length*100}%"></div></div>
         ${x.vis||""}<div class="mq ${x.q.length>110?"long":""}">${x.q}</div>
@@ -81,4 +93,5 @@ genChapter("c14", SCI_LEVELS_LAB, SCI_GEN, "y:");
 genChapter("c15", TT_LEVELS, TT_GEN, "n:");
 genChapter("c16", GRAMMAR_LEVELS, GRAM_GEN, "e:");
 genChapter("c17", AUS_LEVELS, AUS_GEN, "a:");
+genChapter("c18", MEMORY_LEVELS, MEM_GEN, "r:");
 

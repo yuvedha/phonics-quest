@@ -1,9 +1,9 @@
 // Checks every piece of learning content and every question generator. Run: node tests/lint-content.js
 const fs = require("fs"), path = require("path");
 const dir = path.resolve(__dirname, "..", "content");
-const src = ["content", "maths", "reading", "gk", "geo", "science", "upper-maths", "upper-words", "years"].map(f => fs.readFileSync(path.join(dir, f + ".js"), "utf8")).join("\n");
+const src = ["content", "maths", "reading", "gk", "geo", "science", "upper-maths", "upper-words", "memory", "years"].map(f => fs.readFileSync(path.join(dir, f + ".js"), "utf8")).join("\n");
 const d = new Function(src + `;return {WORD_LEVELS,SOUND_GROUPS,LESSONS,PICTURE_LEVELS,DETECTIVE,READING,
-  MATH_GEN,MATH_LEVELS,TIME_GEN,TIME_LEVELS,WONDER_GEN,WONDER_LEVELS,GEO_GEN,GEO_LEVELS,COUNTRY_LEVELS,SCI_GEN,SCI_LEVELS_LIVING,SCI_LEVELS_LAB,COUNTRIES,CONTS,SCI,FACTS,LEVEL_YEARS,YEARS,TT_GEN,TT_LEVELS,GRAM_GEN,GRAMMAR_LEVELS,GRAM,AUS_GEN,AUS_LEVELS,AUS,BIG_FACTS}`)();
+  MATH_GEN,MATH_LEVELS,TIME_GEN,TIME_LEVELS,WONDER_GEN,WONDER_LEVELS,GEO_GEN,GEO_LEVELS,COUNTRY_LEVELS,SCI_GEN,SCI_LEVELS_LIVING,SCI_LEVELS_LAB,COUNTRIES,CONTS,SCI,FACTS,LEVEL_YEARS,YEARS,TT_GEN,TT_LEVELS,GRAM_GEN,GRAMMAR_LEVELS,GRAM,AUS_GEN,AUS_LEVELS,MEM_GEN,MEMORY_LEVELS,AUS,BIG_FACTS}`)();
 let bad = 0, checks = 0;
 const err = (...a) => { bad++; if (bad <= 40) console.log("BAD", ...a); };
 const ok = (c, ...a) => { checks++; if (!c) err(...a); };
@@ -19,7 +19,7 @@ for (const bank of [d.SCI, d.FACTS, d.GRAM, d.AUS, d.BIG_FACTS]) for (const [t, 
 
 // ---- school years: every level has years, and each year has levels in every chapter it appears in
 const LV = {c1:d.WORD_LEVELS.length, c2:Object.keys(d.SOUND_GROUPS).length, c3:d.LESSONS.length, c4:d.PICTURE_LEVELS.length, c5:d.DETECTIVE.length, c8:d.READING.length, c7:d.MATH_LEVELS.length,
-  c15:d.TT_LEVELS.length, c16:d.GRAMMAR_LEVELS.length, c17:d.AUS_LEVELS.length, c9:d.TIME_LEVELS.length, c10:d.WONDER_LEVELS.length, c11:d.GEO_LEVELS.length, c12:d.COUNTRY_LEVELS.length, c13:d.SCI_LEVELS_LIVING.length, c14:d.SCI_LEVELS_LAB.length};
+  c15:d.TT_LEVELS.length, c16:d.GRAMMAR_LEVELS.length, c17:d.AUS_LEVELS.length, c18:d.MEMORY_LEVELS.length, c9:d.TIME_LEVELS.length, c10:d.WONDER_LEVELS.length, c11:d.GEO_LEVELS.length, c12:d.COUNTRY_LEVELS.length, c13:d.SCI_LEVELS_LIVING.length, c14:d.SCI_LEVELS_LAB.length};
 for (const [ch, n] of Object.entries(LV)) { const t = d.LEVEL_YEARS[ch] || []; ok(t.length === n, "years list length", ch, t.length, "levels", n); t.forEach((y, i) => ok(/^[K1-6]+$/.test(y), "bad years", ch, i + 1, y)); }
 ok(d.YEARS.length === 7, "seven school years");
 
@@ -51,6 +51,7 @@ sample("lab", d.SCI_GEN, d.SCI_LEVELS_LAB);
 sample("tables", d.TT_GEN, d.TT_LEVELS);
 sample("grammar", d.GRAM_GEN, d.GRAMMAR_LEVELS);
 sample("aussie", d.AUS_GEN, d.AUS_LEVELS);
+sample("memory", d.MEM_GEN, d.MEMORY_LEVELS);
 // every school year has something to do in every subject it can see, and no chapter is empty for a year that shows it
 for (const y of ["K","1","2","3","4","5","6"]) { const n = Object.values(d.LEVEL_YEARS).reduce((a, t) => a + t.filter(s => s.includes(y)).length, 0); ok(n >= 40, "too few levels for year", y, n); }
 console.log(bad ? `content lint FAILED: ${bad} problem(s) in ${checks} checks` : `content lint ok (${checks} checks)`);
